@@ -1,13 +1,22 @@
-(kicad_sch (version 20260101) (generator "eeschema") (generator_version "10.0")
-
-  (uuid 5addf762-abfa-44fa-9f67-f43424a4fa80)
-
-  (paper "A4")
-
-  (lib_symbols
-  )
-
-  (sheet_instances
-    (path "/" (page "1"))
-  )
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "5addf762-abfa-44fa-9f67-f43424a4fa80")
+	(paper "A4")
+	(title_block
+		(title "RODIA - Rocket Onboard Drone Interface Avionics")
+		(date "2026-12-17")
+		(rev "REV1")
+		(company "Manhattan Rockets")
+		(comment 1 "Successor of RODIA Pathfinder (PCB2.3)")
+		(comment 2 "Parts: JLCPCB assembly, LCSC number in the LCSC field")
+	)
+	(lib_symbols)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
 )

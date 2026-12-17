@@ -6,7 +6,11 @@
 
 | Document | Source |
 |---|---|
-| Project brief: motivation and requirements | [`docs/RODIA_project_brief_EN.pdf`](docs/RODIA_project_brief_EN.pdf) |
-| Technical overview: requirements and component choices per functional block | [`docs/RODIA_technical_overview_EN.pdf`](docs/RODIA_technical_overview_EN.pdf) |
+| Project brief: motivation and requirements | [`Docum/RODIA_project_brief_EN.pdf`](Docum/RODIA_project_brief_EN.pdf) |
+| Technical overview: requirements and component choices per functional block | [`Docum/RODIA_technical_overview_EN.pdf`](Docum/RODIA_technical_overview_EN.pdf) |
 
 Both are standalone LaTeX files (pdfLaTeX or XeLaTeX, no external figures).
+
+## Hardware
+
+The KiCad project lives in [`KiCad/`](KiCad/).

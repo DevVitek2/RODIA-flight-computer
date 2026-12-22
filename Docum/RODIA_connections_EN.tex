@@ -1,0 +1,137 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{calc,fit,backgrounds}
+
+\newcommand{\iic}{I\textsuperscript{2}C}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+
+{\Huge\bfseries RODIA\par}
+\vspace{0.6cm}
+{\Large Rocket Onboard Drone Interface Avionics\par}
+
+\vspace{1.2cm}
+\rule{0.75\textwidth}{0.4pt}\par
+\vspace{0.6cm}
+{\large\itshape Connections and interfaces\par}
+\vspace{0.4cm}
+\rule{0.75\textwidth}{0.4pt}\par
+
+\vspace{2.5cm}
+{\large Vít Krejčí\par}
+\vspace{0.3cm}
+{\large Manhattan Rockets\par}
+\vspace{0.2cm}
+{\normalsize Czech Rocket Society\par}
+\vfill
+{\normalsize December 18, 2026\par}
+
+\end{titlepage}
+\newpage
+
+\noindent This diagram shows how the RP2354B microcontroller of RODIA connects to the other blocks of the
+board and to external devices. It includes every block known at this stage, and each line is labelled
+with the protocol or signal type that the connection uses. Blocks with a similar purpose are grouped
+together. Solid lines are connections on the board itself; dashed lines lead through a connector to an
+external device. The assignment of individual GPIO pins follows
+from this diagram and is defined in the next step.
+
+\vspace{0.3cm}
+
+\begin{center}
+\begin{tikzpicture}[
+  font=\normalsize,
+  blk/.style={draw=#1!70!black, fill=#1!15, thick, rounded corners=3pt, align=center,
+              minimum width=3.3cm, minimum height=1.1cm, inner sep=3pt},
+  sblk/.style={blk=#1, minimum width=2.5cm},
+  ln/.style={draw=#1!70!black, thick},
+  ext/.style={dashed},
+  lbl/.style={pos=0.55, fill=white, font=\footnotesize, inner sep=1.5pt, align=center},
+  grp/.style={draw=#1!60!black, fill=#1!5, line width=0.8pt, rounded corners=6pt, inner sep=0.22cm},
+  gname/.style={font=\small\bfseries, text=#1!60!black, inner sep=2pt},
+]
+
+% microcontroller
+\node[draw=violet!70!black, fill=violet!15, line width=1.5pt, rounded corners=4pt, align=center,
+      minimum width=3.6cm, minimum height=11.6cm] (mcu) at (0,0)
+      {{\LARGE\bfseries RP2354B}\\[3pt]microcontroller};
+
+% top: programming and debug
+\node[sblk=gray] (usb) at (-1.5, 7.3) {USB-C};
+\node[sblk=gray] (swd) at ( 1.5, 7.3) {SWD debug\\header};
+\draw[ln=gray] (usb.south) -- node[lbl] {USB} (usb.south |- mcu.north);
+\draw[ln=gray] (swd.south) -- node[lbl] {SWD} (swd.south |- mcu.north);
+
+% left: drone and external interfaces
+\foreach \name/\txt/\proto/\y in {
+  fc/{Drone flight\\controller}/UART/3.9,
+  gps/{GPS module\\(with compass)}/{UART\\+ \iic}/1.3,
+  elrs/{ELRS receiver}/UART/-1.3,
+  rpi/{Raspberry Pi}/{SPI (slave)}/-3.9} {
+  \node[blk=blue] (\name) at (-6.0, \y) {\txt};
+  \draw[ln=blue, ext] (\name.east) -- node[lbl, pos=0.62] {\proto} (\name.east -| mcu.west);
+}
+
+% right: sensors and measurement, data storage
+\foreach \name/\txt/\proto/\y/\c/\sty in {
+  imu/{IMU 1}/SPI/4.9/green/,
+  imub/{IMU 2\\(different type)}/SPI/3.5/green/,
+  baro/{Barometer}/SPI/2.1/green/,
+  pitot/{External pressure\\sensor (pitot)}/\iic/0.7/green/ext,
+  vbat/{Battery voltage\\divider}/ADC/-0.7/green/,
+  sd/{microSD card}/{SPI / SDIO}/-3.8/orange/,
+  qspi/{QSPI flash\\(W25Q128)}/QSPI/-5.2/orange/} {
+  \node[blk=\c] (\name) at (6.0, \y) {\txt};
+  \draw[ln=\c, \sty] (\name.west) -- node[lbl] {\proto} (\name.west -| mcu.east);
+}
+
+% bottom: actuators and signalling
+\foreach \name/\txt/\proto/\x/\c/\sty in {
+  servoa/{Servo 1}/PWM/-6.3/red/ext,
+  servob/{Servo 2}/PWM/-4.2/red/ext,
+  servoc/{Servo 3}/PWM/-2.1/red/ext,
+  servod/{Servo 4}/PWM/0/red/ext,
+  pyroa/{Pyro 1\\{\footnotesize gate driver}}/{GPIO\\+ ADC}/2.1/red/,
+  pyrob/{Pyro 2\\{\footnotesize gate driver}}/{GPIO\\+ ADC}/4.2/red/,
+  pyroc/{Pyro 3\\{\footnotesize gate driver}}/{GPIO\\+ ADC}/6.3/red/} {
+  \node[sblk=\c, minimum width=1.8cm] (\name) at (\x, -8.0) {\txt};
+  \draw[ln=\c, \sty] ($(mcu.south)+(0.27*\x,0)$) -- node[lbl, pos=0.55] {\proto} (\name.north);
+}
+
+% top left: signalling
+\node[sblk=cyan, minimum width=1.8cm] (leds) at (-6.8, 7.3) {LED 1--4};
+\node[sblk=cyan, minimum width=1.8cm] (buzz) at (-4.6, 7.3) {Buzzer};
+\draw[ln=cyan] ($(mcu.north west)+(0,-0.9)$) -- node[lbl] {GPIO} (leds.south);
+\draw[ln=cyan] ($(mcu.north west)+(0,-0.4)$) -- node[lbl] {PWM} (buzz.south);
+
+% group frames
+\begin{scope}[on background layer]
+  \node[grp=gray,   fit=(usb)(swd)]     (g1) {};
+  \node[grp=blue,   fit=(fc)(rpi)]     (g2) {};
+  \node[grp=green,  fit=(imu)(vbat)]    (g3) {};
+  \node[grp=orange, fit=(sd)(qspi)]   (g4) {};
+  \node[grp=red,    fit=(servoa)(pyroc)] (g5) {};
+  \node[grp=cyan,   fit=(buzz)(leds)]   (g6) {};
+\end{scope}
+\node[gname=gray,   anchor=south west] at (g1.north west) {Programming and debug};
+\node[gname=blue,   anchor=south west] at (g2.north west) {Drone and external interfaces};
+\node[gname=green,  anchor=south east] at (g3.north east) {Sensors and measurement};
+\node[gname=orange, anchor=south east] at (g4.north east) {Data storage};
+\node[gname=red,    anchor=north west] at (g5.south west) {Actuators};
+\node[gname=cyan,   anchor=south west] at (g6.north west) {Signalling};
+
+\end{tikzpicture}
+\captionof{figure}{Diagram of the connections between the RP2354B microcontroller and the other blocks of RODIA.}
+\label{fig:connections}
+\end{center}
+
+\end{document}

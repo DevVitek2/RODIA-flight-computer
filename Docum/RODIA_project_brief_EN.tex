@@ -27,10 +27,7 @@
 
 \vspace{2.5cm}
 {\large Vít Krejčí\par}
-\vspace{0.3cm}
-{\large Manhattan Rockets\par}   % delete or edit if not wanted
-\vspace{0.1cm}
-{\normalsize Czech Rocket Society\par}
+
 
 \vfill
 {\normalsize December 3, 2026\par}
@@ -49,17 +46,24 @@ RODIA brings these worlds together. It is a development board with its own senso
 \section{Requirements}
 
 \begin{itemize}
-  \item The board must be built around an RP-series microcontroller.
-  \item It must carry its own IMU and barometer, and be capable of fusing their data to output the orientation of the vehicle.
-  \item Its accelerometer must have a measurement range greater than $\pm$16\,g.
+  \item The board must be built around an RP-series microcontroller with a hardware floating-point unit (FPU) for real-time sensor fusion.
+  \item It must carry two IMUs of different types, and be capable of fusing their data to output the orientation of the vehicle. The second IMU lets the board detect a saturated or faulty sensor and continue with the healthy one.
+  \item It must carry a barometer for altitude measurement.
+  \item Its sensors must keep providing valid data beyond the limits of a typical drone flight controller, whose IMU saturates at about $\pm$24\,g and $\pm$2000\,$^\circ$/s. A rocket can exceed both during boost and in fast spin.
+  \item Each of its accelerometers must have a measurement range greater than $\pm$16\,g.
   \item It must log flight data to an onboard SD card.
-  \item It must include a pyro channel powered directly from the battery.
-  \item It must be able to drive servo motors, for example for parachute deployment.
-  \item It must connect to standard drone peripherals, such as an ELRS transceiver and a GPS module, and to a drone flight controller for bidirectional communication, all through the standard connectors used on drone flight controllers.
+  \item It must have its own flash memory for the firmware, the configuration and a backup flight log, so that flight data survives even if the SD card fails.
+  \item It must include three pyro channels powered directly from the battery.
+  \item It must be able to drive four servo motors, so that it can aerodynamically stabilise a rocket with four independently controlled fins (pitch, yaw and roll). The servos can also be used for other tasks, for example parachute deployment.
+  \item It must include a buzzer and status LEDs to signal the state of the board, for example readiness, errors, or its position after landing.
+  \item It must connect to a drone flight controller for bidirectional communication.
+  \item It must connect to standard drone peripherals, such as an ELRS transceiver and a GPS module. These and the flight controller connect through the standard connectors used on drone flight controllers.
+  \item It must provide an SPI connection for an onboard computer such as a Raspberry Pi, with RODIA acting as the SPI slave, so that a user can add more computing power.
+  \item It must have an I\textsuperscript{2}C connector for a ready-made drone airspeed sensor (pitot tube), such as the MS4525DO-based modules used with ArduPilot and PX4.
   \item It must have four mounting holes in the standard drone flight controller pattern.
   \item It must accept input power from a 2S to 6S battery.
   \item It must read its battery level.
-  \item Its power circuitry must handle the current expected from everything on the board and connected to it, including multiple servo motors.
+  \item Its power circuitry must handle the current expected from everything on the board and connected to it, including four servo motors.
 \end{itemize}
 
 \end{document}

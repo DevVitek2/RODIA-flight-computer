@@ -29,10 +29,8 @@
 
 \vspace{2.5cm}
 {\large Vít Krejčí\par}
-\vspace{0.3cm}
-{\large Manhattan Rockets\par}
-\vspace{0.2cm}
-{\normalsize Czech Rocket Society\par}
+
+
 \vfill
 {\normalsize December 3, 2026\par}
 
@@ -83,34 +81,34 @@ RP2354B & QFN-80, $10 \times 10$\,mm & 48 & 8 & 2\,MB in the package \\
 
 \noindent\textbf{Requirements:}
 \begin{itemize}
-  \item It must accept battery input up to 6S (25.2\,V) and survive voltage spikes above that, using a TVS diode and a regulator rated for at least 36\,V.
-  \item It must provide a 5\,V rail of at least 3\,A for the peripherals and servos, using a switching (buck) regulator. The 3\,A value is an estimate made by Claude and has not yet been verified.
-  \item It must provide a clean 3.3\,V rail for the MCU and sensors, using an LDO fed from the 5\,V rail.
-  \item It must run from USB 5\,V alone for programming and testing, with protection against back-feeding the USB port.
-  \item It must prevent the 5\,V rail of the drone flight controller and the 5\,V rail of RODIA from fighting each other.
-  \item It must measure the battery voltage through a resistor divider connected to the ADC.
-  \item It must feed the pyro channel directly from the battery. The pyro channel must be switched by a MOSFET rated for at least 40\,V, since a 6S battery exceeds the 30\,V rating of the AO3400A used on RODIA Pathfinder.
-  \item It may protect against reverse battery polarity (optional).
-\end{itemize}
+  \item It must accept battery input from 2S to 6S (up to 25.2\,V) and survive voltage spikes above that, using a TVS diode and regulators rated for at least 36\,V input.
 
+  \item It must provide a 5\,V rail of at least 2\,A for the MCU, sensors and peripherals (GPS, ELRS receiver, Raspberry Pi), using a buck regulator.
+  \item It must provide a separate servo rail, using its own buck regulator sized for the stall current of all four connected servos, so that servo current spikes cannot cause the MCU to reset.
+  \item It must provide a 3.3\,V rail for the MCU and sensors, using a regulator (LDO or integrated buck) fed from the 5\,V rail.
+  \item It must be possible to program and test the avionics from USB power alone, as long as the connected peripherals draw less than about 3\,W. The servo rail and the pyro channel stay unpowered without a battery.
+  \item It must protect the USB port against back-feeding, and prevent the 5\,V rail of the drone flight controller and the 5\,V rail of RODIA from fighting each other.
+  \item It must measure the battery voltage through a resistor divider connected to the ADC.
+  \item It must hold enough bulk capacitance on its inputs and on the servo rail to ride through servo stalls and pyro firing without a brownout.
+  \item It must provide three pyro channels, each fed directly from the battery. Each pyro MOSFET must be rated for at least 40\,V (about 1.5 times the 25.2\,V of a full 6S battery, to cover voltage spikes and switching off the e-match current) and must be switched through a gate driver, not directly from the MCU. A gate pull-down must keep each MOSFET off during power-up and reset.
+\end{itemize}
+\newpage
 \noindent\textbf{List of components:}
 \begin{itemize}
-  \item battery connector,
-  \item reverse-polarity protection (optional),
+  \item battery connector (XT30),
+
   \item TVS diode,
   \item bulk input capacitors,
-  \item battery voltage divider (for measuring the battery voltage),
-  \item 5\,V buck regulator,
-  \item buck inductor,
-  \item buck output capacitors,
-  \item buck feedback resistors,
+  \item battery voltage divider,
+  \item 5\,V logic buck regulator with inductor, capacitors and feedback resistors,
+  \item servo-rail buck regulator with inductor, capacitors and feedback resistors,
+  \item servo-rail bulk capacitor,
+  \item 3.3\,V regulator (LDO or integrated buck),
   \item USB-C connector with CC resistors,
-  \item USB fuse (optional),
+  \item USB fuse,
   \item USB ESD protection,
-  \item power OR-ing and back-feed protection between USB and the buck (Schottky diodes),
-  \item 3.3\,V LDO,
-  \item low-noise sensor LDO (optional),
-  \item pyro channel feed from the battery,
+  \item power OR-ing between USB, the logic buck and the flight controller 5\,V (Schottky or ideal diodes),
+  \item three pyro MOSFETs ($\geq$40\,V), each with a gate driver and a gate pull-down,
   \item power LED.
 \end{itemize}
 
@@ -120,12 +118,16 @@ RP2354B & QFN-80, $10 \times 10$\,mm & 48 & 8 & 2\,MB in the package \\
 
 \noindent\textbf{Requirements:}
 \begin{itemize}
+  \item The sensors must keep providing valid data beyond the limits of a typical drone flight controller, whose IMU saturates at about $\pm$24\,g and $\pm$2000\,$^\circ$/s (about 5.6 revolutions per second). A rocket can exceed both during boost and in fast spin.
+  \item It must include two 6-axis IMUs (accelerometer and gyroscope) of different types, ideally from different manufacturers, whose data can be fused into an orientation. Both share the sensor SPI bus, each with its own chip select.
+  \item Each accelerometer must have a measurement range greater than $\pm$16\,g.
+  \item Each gyroscope must have a measurement range of at least $\pm$4000\,$^\circ$/s.
   \item It must include a barometer for altitude measurement, similar to the BMP388 used on RODIA Pathfinder.
-  \item It must include a 6-axis IMU (accelerometer and gyroscope) whose data can be fused into an orientation.
-  \item The accelerometer must have a measurement range greater than $\pm$16\,g.
 \end{itemize}
 
-\noindent\textbf{Examples:}
+\noindent\textbf{Why two IMUs:} A second IMU does not make a normal flight noticeably more accurate, but it keeps a single sensor fault from ending the flight. When one IMU saturates, freezes or picks up a vibration resonance, the two disagree and the firmware can switch to the healthy one. This matters most at high speed: near Mach 0.8 the barometer is disturbed by the airflow around the vehicle, so velocity and apogee depend almost entirely on the IMUs, and a single glitch must not trigger an early pyro event. Two IMUs of different types do not share the same failure modes. Together with its own processor, this also makes RODIA an independent second system next to the drone flight controller, able to back up or cross-check its decisions.
+
+\noindent\textbf{Examples:} The two IMUs below are a suitable pair: they come from different manufacturers and both meet the ranges above.
 
 \begin{center}
 \small
@@ -136,10 +138,6 @@ RP2354B & QFN-80, $10 \times 10$\,mm & 48 & 8 & 2\,MB in the package \\
 LSM6DSV320X & ST & $\pm$16\,g and $\pm$320\,g & $\pm$4000\,$^\circ$/s & Two accelerometers in one package: precise low-g and high-g \\
 \hline
 ICM-45686 & TDK & $\pm$32\,g & $\pm$4000\,$^\circ$/s & $2.5 \times 3$\,mm package \\
-\hline
-BMI088 & Bosch & $\pm$24\,g & $\pm$2000\,$^\circ$/s & Designed for vibration robustness in drones and robots \\
-\hline
-ICM-42688-P + ADXL375 & TDK + ADI & $\pm$16\,g and $\pm$200\,g & $\pm$2000\,$^\circ$/s & Standard IMU with a separate high-g accelerometer \\
 \hline
 \end{tabularx}
 
@@ -168,10 +166,21 @@ BMP390 & Bosch & 300--1250\,hPa & Successor of the BMP388 with lower noise, pin-
   \item It must provide UART connections for a GPS module, an ELRS receiver, and one spare UART.
   \item All UART connections must use JST-SH connectors (1.0\,mm pitch), as is common on drone flight controllers.
   \item The GPS connector must also carry the I\textsuperscript{2}C bus (SDA and SCL), so that the compass built into most drone GPS modules can be used.
+  \item It must provide a free SPI connector (MOSI, MISO, SCK, CS, 5\,V and GND) for an external computer such as a Raspberry Pi, or for another SPI device. RODIA must be able to act as an SPI slave on this port.
+  \item It must provide four servo outputs (signal, 5\,V servo rail and GND). Four outputs allow aerodynamic stabilisation of a rocket with four independently controlled fins, controlling pitch, yaw and roll. The outputs can also drive servos for other tasks, for example parachute deployment. The servo signal must support update rates of at least 200\,Hz, as used by digital servos, so that the stabilisation loop is not limited to the 50\,Hz of analog servos.
+  \item It must provide three pyro channel connectors, each connected to its own battery-fed pyro circuit.
+  \item It must provide an I\textsuperscript{2}C connector for an external airspeed sensor (pitot tube), so that ready-made drone airspeed modules can be connected directly, for example the Holybro Digital Air Speed Sensor or the Matek ASPD-4525 (both based on the MS4525DO, I\textsuperscript{2}C address 0x28). The connector must supply 5\,V, since modules such as the Matek ASPD-4525 are powered from 5\,V. These modules measure airspeeds up to about 100\,m/s; faster vehicles need a module with a higher pressure range.
   \item The remaining unused GPIOs must be available as labelled solder pads along the board edge, with 3.3\,V and GND pads next to them.
-  \item It must provide servo outputs (signal, 5\,V and GND) for driving servo motors, for example for parachute deployment.
-  \item It must include a microSD card socket for flight data logging.
-  \item It must have four mounting holes in the standard 30.5 $\times$ 30.5\,mm pattern used by drone flight controllers and ESCs.
+\end{itemize}
+
+\subsection{Other connections}
+
+\noindent\textbf{Requirements:}
+\begin{itemize}
+  \item It must include a microSD card socket for flight data logging. The socket must hold the card securely and must not eject it (push-pull type, not spring-eject), so that the card cannot be lost under shock.
+  \item It must include a USB-C connector for programming and testing.
+  \item It must provide an SWD debug header.
+  \item It must have four mounting holes in the standard 30.5 $\times$ 30.5\,mm pattern used by drone flight controllers and ESCs. The board outline may grow to 36 $\times$ 36\,mm if the components do not fit on the standard size.
 \end{itemize}
 
 \end{document}

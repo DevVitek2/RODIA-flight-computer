@@ -1,0 +1,18 @@
+# Thrust of the CRS H233 motor, read from the design curve in Trinity's design document (figure 8).
+# This is a calculated curve (openMotor), not a measured test firing.
+time_s,thrust_N
+0.00,0
+0.03,166
+0.24,194.5
+0.27,199
+0.40,232
+0.50,257.5
+0.60,281.5
+0.70,303
+0.80,321.5
+0.87,332
+0.90,234
+1.08,260
+1.11,221
+1.20,239
+1.23,0

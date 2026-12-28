@@ -1,0 +1,259 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=2.5cm]{geometry} % smaller margins
+\usepackage{graphicx}    % Required for inserting images
+\usepackage{titlesec}    % control section spacing
+\usepackage{enumitem}    % control list spacing
+\usepackage{xcolor}
+\usepackage{tabularx}    % tables with wrapping columns
+\usepackage{caption}
+\usepackage{float}       % figures stay where they are written
+
+\setlist{itemsep=2pt, topsep=4pt}
+\captionsetup{font=small, skip=6pt}
+\setlength{\intextsep}{8pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\graphicspath{{images/simulations/}}
+
+% One picture with a short text below it: \pic{width}{file}{text}
+\newcommand{\pic}[3]{\begin{minipage}[t]{#1\textwidth}\centering
+  \includegraphics[width=\linewidth]{#2.jpg}\\[1pt]{\footnotesize #3}\end{minipage}}
+% One simulation, three pictures above its three graphs: \simulation{file}{name}{text a}{text b}{text c}
+\newcommand{\simulation}[5]{\noindent\begin{minipage}{\textwidth}
+  \textbf{#2}\strut\par\vspace{1pt}
+  \pic{0.325}{#1_a}{#3}\hfill\pic{0.325}{#1_b}{#4}\hfill\pic{0.325}{#1_c}{#5}\par\vspace{5pt}
+  \includegraphics[width=\textwidth]{g_#1.pdf}\end{minipage}\par\vspace{5pt}}
+% One graph over the whole width: \graph{file}{text}
+\newcommand{\graph}[2]{\begin{figure}[H]\centering\includegraphics[width=\textwidth]{#1.pdf}\caption{#2}\end{figure}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+
+{\Huge\bfseries RODIA\par}
+\vspace{0.6cm}
+{\Large Rocket Onboard Drone Interface Avionics\par}
+
+\vspace{1.2cm}
+\rule{0.75\textwidth}{0.4pt}\par
+\vspace{0.6cm}
+{\large\itshape Simulation report\par}
+\vspace{0.4cm}
+\rule{0.75\textwidth}{0.4pt}\par
+
+\vspace{2.5cm}
+{\large Vít Krejčí\par}
+
+
+\vfill
+{\normalsize December 28, 2026\par}
+
+\end{titlepage}
+\newpage
+
+\section{Introduction}
+
+This document shows what RODIA should be able to measure on a rocket, an FPV drone and an RC car. Each situation was simulated once and lasts 4 seconds.
+
+\begin{itemize}
+  \item All pictures and graphs come from the simulations. \textbf{Nothing has been measured on a real vehicle yet.}
+  \item The values are those at the place of RODIA on the vehicle.
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\textbf{Vehicle} & \textbf{What RODIA should measure} & \textbf{Simulations} \\
+\hline
+Rocket & Vibration and lean at launch, load when the parachute opens & Launch: calm, windy, off-centre weight. Climb without motor. Parachute: on time, late \\
+\hline
+Drone & Vibration of the propellers & Straight flight and turn, each with healthy and damaged propellers \\
+\hline
+RC car, driving & Vibration with different springs and surfaces & Soft (half as stiff), normal and stiff (twice as stiff) springs on concrete, gravel and soil at 5\,m/s \\
+\hline
+RC car, collision & Load behind the bumper & PLA and TPU bumper into a wall at 5, 10 and 20\,m/s \\
+\hline
+\end{tabularx}
+\end{center}
+
+\noindent\textbf{How to read the graphs:}
+\begin{itemize}
+  \item \textbf{Acceleration:} all three axes together. A vehicle at rest shows 1\,g, in free fall 0\,g.
+  \item \textbf{Rotation speed:} revolutions per second, 1\,rev/s is 360\,$^\circ$/s.
+  \item \textbf{Vibration:} everything faster than 10\,Hz. The light line is the axis that shakes most, the dark line is the strength of all axes together (g\,rms over 50\,ms).
+  \item The number in each graph is the highest value. For vibration it is the average strength. At launch this is the average while the motor burns, in a collision it is the strongest 50\,ms.
+\end{itemize}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+
+\section{Rocket}
+
+\subsection{Launch}
+
+\simulation{launch_calm}{Calm launch, wind 2\,m/s}{0.07\,s: ignition}{0.9\,s: motor burns}{3.5\,s: motor is out}
+\simulation{launch_wind}{Windy launch, wind 8\,m/s}{0.07\,s: ignition}{0.9\,s: leans into the wind}{3.5\,s: motor is out}
+\simulation{launch_side}{Launch with 0.3\,kg placed 3\,cm off-centre (red)}{0.07\,s: ignition}{0.9\,s: leans to the heavy side}{3.5\,s: motor is out}
+
+\subsection{Climb without motor}
+
+\simulation{climb}{Normal climb after the motor is out}{0.1\,s: 58\,m/s}{2.0\,s}{3.9\,s: slower, leans more}
+
+\subsection{Parachute}
+
+\simulation{chute_ontime}{Parachute on time, falling at 5\,m/s}{0.25\,s: parachute comes out}{1.18\,s: strongest pull, 4.3\,g}{3.5\,s: fully open}
+\simulation{chute_late}{Parachute 1.5\,s late, falling at 15\,m/s}{0.12\,s: parachute comes out}{0.73\,s: strongest pull, 7.5\,g}{3.5\,s: fully open}
+
+\subsection{Comparison}
+
+\graph{c_rocket}{Path and lean of the three launches, and the pull of the parachute at two speeds.}
+
+\noindent\textbf{Conclusion:}
+\begin{itemize}
+  \item \textbf{Wind and off-centre weight do not show in the acceleration}, all three launches reach 25\,g. They show in the lean: 5$^\circ$ when calm, 21$^\circ$ with wind or off-centre weight.
+  \item With off-centre weight the rocket swings from side to side and ends 60\,m to the side, compared to 11\,m when calm.
+  \item The push of the motor alone is only 12\,g. The rest up to 25\,g is vibration.
+  \item \textbf{The strength of the motor vibration is an assumption} (3\,g\,rms on each axis). It has to be measured on a real launch.
+  \item After the motor is out, the climb is almost free of load: below 0.2\,g and almost no vibration.
+  \item A parachute 1.5\,s late pulls 1.7 times harder: 7.5\,g instead of 4.3\,g.
+\end{itemize}
+
+\newpage
+\section{Drone}
+
+\subsection{Straight flight}
+
+\simulation{fly_healthy}{Healthy propellers, 15\,m/s}{0.4\,s}{2.0\,s}{3.6\,s}
+\simulation{fly_damaged}{Damaged propeller, 0.1\,g missing from one blade (red)}{0.4\,s}{2.0\,s}{3.6\,s}
+
+\subsection{Turn}
+
+\simulation{turn_healthy}{Healthy propellers, turn with 60$^\circ$ bank}{0.3\,s: straight}{0.7\,s: rolls into the turn}{3.0\,s: steady turn, 2\,g}
+\simulation{turn_damaged}{Damaged propeller, the same turn}{0.3\,s: straight}{0.7\,s: rolls into the turn}{3.0\,s: steady turn, 2\,g}
+
+\newpage
+\subsection{Comparison}
+
+\graph{c_drone}{Vibration of the drone with healthy propellers and with 0.1\,g missing from one blade.}
+
+\noindent\textbf{Conclusion:}
+\begin{itemize}
+  \item \textbf{A damaged propeller makes the vibration 7 times stronger}, although only 0.1\,g is missing: 2.6 instead of 0.4\,g\,rms in straight flight.
+  \item The vibration has one clear frequency, the speed of the propellers: 178\,Hz in straight flight, 224\,Hz in the turn.
+  \item In the turn the vibration is weaker, because the propellers spin faster and the rubber mount of the board stops fast vibration better.
+  \item The turn itself shows as a steady 2\,g and a short roll with 0.7\,rev/s.
+  \item RODIA can therefore find a damaged propeller during a normal flight.
+\end{itemize}
+
+\newpage
+\section{RC car: springs and surfaces}
+
+\subsection{Concrete}
+
+\simulation{concrete_soft}{Concrete, soft springs}{0.4\,s}{1.4\,s}{3.0\,s: strongest bump, 2.2\,g}
+\simulation{concrete_normal}{Concrete, normal springs}{0.4\,s}{1.4\,s}{3.0\,s: strongest bump, 2.9\,g}
+\simulation{concrete_stiff}{Concrete, stiff springs}{0.4\,s}{1.4\,s}{3.0\,s: strongest bump, 3.5\,g}
+
+\subsection{Gravel}
+
+\simulation{gravel_soft}{Gravel, soft springs}{0.4\,s}{1.45\,s}{3.0\,s}
+\simulation{gravel_normal}{Gravel, normal springs}{0.4\,s}{1.45\,s}{3.0\,s}
+\simulation{gravel_stiff}{Gravel, stiff springs}{0.4\,s}{1.45\,s}{3.0\,s}
+
+\subsection{Soil}
+
+\simulation{soil_soft}{Soil, soft springs}{0.4\,s}{0.85\,s}{2.87\,s: springs hit their end, 25\,g}
+\simulation{soil_normal}{Soil, normal springs}{0.4\,s}{0.85\,s: strongest bump, 17\,g}{2.87\,s}
+\simulation{soil_stiff}{Soil, stiff springs}{0.4\,s}{0.85\,s}{2.87\,s: strongest bump, 16\,g}
+
+\subsection{Comparison}
+
+\graph{c_car}{The nine drives next to each other, and the frequencies of the vibration (g\,rms per band).}
+
+\noindent\textbf{Conclusion:}
+\begin{itemize}
+  \item \textbf{The surface matters more than the springs.} Gravel shakes the board about 2.5 times more than concrete.
+  \item On concrete and gravel, softer springs are better: stiff springs give 1.4 to 1.7 times more vibration than soft ones.
+  \item \textbf{On soil the soft springs are the worst.} The bumps are so large that the springs reach their end, and the car gets hits of 25\,g instead of 16 to 17\,g.
+  \item Most of the vibration is below 200\,Hz. The part around 140\,Hz comes from the printed holder of the board.
+  \item RODIA can therefore show which springs fit a surface.
+\end{itemize}
+
+\newpage
+\section{RC car: collision with a bumper}
+
+\subsection{The two bumpers}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{bumper.png}
+\caption{The bumper \texttt{bumper\_nose\_v1} of the car, pressed flat by a wall. Both bumpers have the same shape, only the material is different.}
+\end{figure}
+
+\noindent\begin{minipage}[c]{0.56\textwidth}
+\includegraphics[width=\linewidth]{c_bumper.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.41\textwidth}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{PLA} is hard. It breaks at about 300\,N and takes 13\,J of energy at 5\,m/s.
+  \item \textbf{TPU} is soft. It bends at about 50\,N and takes only 6.5\,J.
+  \item After 17 to 19\,mm both are flat and pass on the whole load.
+\end{itemize}
+\end{minipage}
+
+\subsection{Collision at 5\,m/s}
+
+\simulation{wall_pla_5}{PLA bumper, 5\,m/s}{just before the wall}{0.510\,s: strongest hit, 352\,g}{0.9\,s: rolls back}
+\simulation{wall_tpu_5}{TPU bumper, 5\,m/s}{just before the wall}{0.510\,s: strongest hit, 522\,g}{0.9\,s: rolls back}
+
+\subsection{Collision at 10\,m/s}
+
+\simulation{wall_pla_10}{PLA bumper, 10\,m/s}{just before the wall}{0.507\,s: strongest hit, 696\,g}{0.9\,s: upside down}
+\simulation{wall_tpu_10}{TPU bumper, 10\,m/s}{just before the wall}{0.507\,s: strongest hit, 748\,g}{0.9\,s: jumps up, stays upright}
+
+\subsection{Collision at 20\,m/s}
+
+\simulation{wall_pla_20}{PLA bumper, 20\,m/s}{just before the wall}{0.506\,s: strongest hit, 946\,g}{0.9\,s: rolls over}
+\simulation{wall_tpu_20}{TPU bumper, 20\,m/s}{just before the wall}{0.506\,s: strongest hit, 1030\,g}{0.9\,s: rolls over}
+
+\newpage
+\subsection{Comparison}
+
+\graph{c_wall}{The hit in close-up. The dashed line is the range of an IMU with a high-g accelerometer.}
+
+\noindent\textbf{Conclusion:}
+\begin{itemize}
+  \item \textbf{The hard PLA bumper is better at every speed.} The difference is large at 5\,m/s (352 instead of 522\,g) and below 10\,\% at 10 and 20\,m/s.
+  \item The soft TPU bumper is pressed flat too early, the rest of the hit then goes straight into the car.
+  \item \textbf{Both bumpers are too small for these speeds.} The car carries 20\,J at 5\,m/s and 314\,J at 20\,m/s, the PLA bumper takes only 13 to 20\,J.
+  \item Every collision is above $\pm$320\,g, but only for 1 to 3\,ms.
+  \item A longer bumper should help more than a softer one (not simulated).
+\end{itemize}
+
+\newpage
+\section{All simulations together}
+
+\graph{c_all}{Highest values on one axis of the IMU. $\pm$24\,g and $\pm$2000\,$^\circ$/s are the limits of a typical drone flight controller, $\pm$320\,g and $\pm$4000\,$^\circ$/s those of an IMU with a high-g accelerometer.}
+
+\noindent\textbf{What this means for RODIA:}
+\begin{itemize}
+  \item \textbf{A $\pm$16\,g accelerometer is not enough} for the launch and the drive on soil. With $\pm$32\,g all 19 simulations without a collision are covered.
+  \item \textbf{A high-g accelerometer is needed for the collisions.} With $\pm$320\,g it shows that a hit happened and how long it lasted, but not its highest value. That needs about $\pm$1000\,g or more.
+  \item For rotation $\pm$2000\,$^\circ$/s was enough in all 25 simulations, the fastest was 1750\,$^\circ$/s. The $\pm$4000\,$^\circ$/s required in the technical overview leave a reserve.
+  \item The vibration of the drone and the car is below 300\,Hz, but a hit can last only 1\,ms. With 4000 samples per second such a hit still has 4 points.
+\end{itemize}
+
+\noindent\textbf{How sure the values are:}
+\begin{itemize}
+  \item \textbf{Good:} motion of the rocket (it fits OpenRocket within 2\,\%), turn of the drone, order of the springs and surfaces.
+  \item \textbf{Rough:} vibration of the drone and the car, collisions. The strength of the printed parts, tyres and springs is estimated.
+  \item \textbf{Assumed:} vibration of the rocket motor.
+  \item Each situation was simulated only once. On gravel and soil and after a collision the exact values depend on chance.
+\end{itemize}
+
+\end{document}

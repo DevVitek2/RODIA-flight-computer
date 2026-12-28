@@ -1,10 +1,11 @@
 """How hard does the car's bumper push back while it is squashed against a wall?
 
-The real file (inputs/bumper_nose_v1.stl, from the RC car repository) is cut into 1 mm cubes and pushed against a
-flat wall, in hard PLA and in soft TPU, at the three speeds of the crashes. The part behind the chassis edge is held
-still. The result is the force for every half millimetre, saved in inputs/bumper_crush.csv and used by sim/crash.py.
+The real file (inputs/bumper_v2.stl, from the RC car repository, made for TPU) is cut into 1 mm cubes and pushed
+against a flat wall, in hard PLA and in soft TPU, at the three speeds of the crashes. The part behind the chassis edge
+is held still. The beam is taller than its mount, so it rolls back: it can touch itself and the gearbox behind it.
+The result is the force for every half millimetre, saved in inputs/bumper_crush.csv and used by sim/crash.py.
 
-    python -m sim.bumper        (about two minutes)
+    python -m sim.bumper        (about five minutes)
 
 Units in this file: mm, N, MPa, ms, g. They fit together: 1 N = 1 g mm / ms2.
 """
@@ -16,11 +17,13 @@ import numpy as np
 from numba import njit, prange
 
 INPUTS = Path(__file__).resolve().parent.parent / "inputs"
-STL, CURVES = INPUTS / "bumper_nose_v1.stl", INPUTS / "bumper_crush.csv"
+STL, CURVES = INPUTS / "bumper_v2.stl", INPUTS / "bumper_crush.csv"
 HELD = 10.0                                    # mm: up to here the bumper sits under and against the chassis
-LENGTH = 37.4                                  # mm, from its rear edge to its front
+LENGTH = 46.0                                  # mm, from its rear edge to its front
 FREE = LENGTH - HELD                           # mm that can be squashed
-DEEPEST = 20.0                                 # mm: by then the front of the car gives way instead
+DEEPEST = 20.0                                 # mm: the front of the car gives way long before that
+BEHIND = 20.0                                  # mm: half width of the gearbox, which stands behind the bumper at x = HELD
+NEAR, REACH = 0.9, 1.25                        # in cubes: two parts of the bumper touch, and are watched
 SPEEDS = (5, 10, 20)                           # m/s
 # Printed solid. PLA: stiff, gives way at about 60 MPa, breaks when pulled 5 % further. TPU (Shore 95A): rubbery; at the
 # speed of a crash about twice as stiff as in a slow test (30 MPa). All of these are typical values, not measured ones.
@@ -33,11 +36,13 @@ TWISTS = np.stack([SIGNS[:, 1] * SIGNS[:, 2], SIGNS[:, 0] * SIGNS[:, 2], SIGNS[:
 
 
 def triangles(path=STL):
-    """Triangles of an STL file, shape (n, 3, 3), in mm."""
+    """Triangles of an STL file, shape (n, 3, 3), in mm. x starts at the rear edge."""
     raw = Path(path).read_bytes()
     n = struct.unpack("<I", raw[80:84])[0]
     layout = np.dtype([("normal", "<f4", 3), ("v", "<f4", (3, 3)), ("attr", "<u2")])
-    return np.frombuffer(raw[84:84 + 50 * n], dtype=layout)["v"].astype(float)
+    tri = np.frombuffer(raw[84:84 + 50 * n], dtype=layout)["v"].astype(float)
+    tri[:, :, 0] -= tri[:, :, 0].min()
+    return tri
 
 
 def volume(tri):
@@ -172,8 +177,54 @@ def gather(f, cells, total):
                 total[cells[c, a], i] += f[c, a, i]
 
 
+@njit(cache=True)
+def close_pairs(x, x0, used, h, pairs):
+    """Corners that have come close to each other although they were not neighbours in the unloaded bumper."""
+    size = REACH * h
+    lo = np.array([x[used, i].min() for i in range(3)])
+    n = np.array([int((x[used, i].max() - lo[i]) / size) + 1 for i in range(3)])
+    first, after, box = np.full(n[0] * n[1] * n[2], -1), np.full(len(x), -1), np.zeros((len(x), 3), np.int64)
+    found = 0
+    for p in used:
+        for i in range(3):
+            box[p, i] = int((x[p, i] - lo[i]) / size)
+        for a in range(max(box[p, 0] - 1, 0), min(box[p, 0] + 2, n[0])):
+            for b in range(max(box[p, 1] - 1, 0), min(box[p, 1] + 2, n[1])):
+                for c in range(max(box[p, 2] - 1, 0), min(box[p, 2] + 2, n[2])):
+                    q = first[(a * n[1] + b) * n[2] + c]
+                    while q >= 0:
+                        far = (x[p, 0] - x[q, 0]) ** 2 + (x[p, 1] - x[q, 1]) ** 2 + (x[p, 2] - x[q, 2]) ** 2
+                        old = (x0[p, 0] - x0[q, 0]) ** 2 + (x0[p, 1] - x0[q, 1]) ** 2 + (x0[p, 2] - x0[q, 2]) ** 2
+                        if far < size ** 2 and old > (2.1 * h) ** 2 and found < len(pairs):
+                            pairs[found, 0], pairs[found, 1] = p, q
+                            found += 1
+                        q = after[q]
+        k = (box[p, 0] * n[1] + box[p, 1]) * n[2] + box[p, 2]
+        after[p], first[k] = first[k], p
+    return found
+
+
 @njit(fastmath=True, cache=True)
-def move(x, v, total, mass, held, wall, speed, stiff, dt, calm):
+def touch(x, v, total, pairs, found, h, stiff, drag):
+    """Parts of the bumper that touch each other push each other away."""
+    for k in range(found):
+        p, q = pairs[k]
+        d0, d1, d2 = x[p, 0] - x[q, 0], x[p, 1] - x[q, 1], x[p, 2] - x[q, 2]
+        far = np.sqrt(d0 * d0 + d1 * d1 + d2 * d2) + 1e-9
+        if far < NEAR * h:
+            d0, d1, d2 = d0 / far, d1 / far, d2 / far
+            f = stiff * (NEAR * h - far) - drag * ((v[p, 0] - v[q, 0]) * d0 + (v[p, 1] - v[q, 1]) * d1 + (v[p, 2] - v[q, 2]) * d2)
+            f = max(f, 0.0)
+            total[p, 0] += f * d0
+            total[p, 1] += f * d1
+            total[p, 2] += f * d2
+            total[q, 0] -= f * d0
+            total[q, 1] -= f * d1
+            total[q, 2] -= f * d2
+
+
+@njit(fastmath=True, cache=True)
+def move(x, v, total, mass, held, wall, behind, speed, stiff, dt, calm):
     """One step. Returns the force on the wall and its height times the force."""
     push = high = 0.0
     for p in range(len(x)):
@@ -188,6 +239,8 @@ def move(x, v, total, mass, held, wall, speed, stiff, dt, calm):
             slip = np.sqrt(v[p, 1] ** 2 + v[p, 2] ** 2) + 0.05
             total[p, 1] -= 0.3 * f * v[p, 1] / slip
             total[p, 2] -= 0.3 * f * v[p, 2] / slip
+        if x[p, 0] < behind and abs(x[p, 1]) < BEHIND:                 # the gearbox
+            total[p, 0] += stiff * (behind - x[p, 0])
         for i in range(3):
             v[p, i] = (v[p, i] + dt * total[p, i] / mass[p]) * calm
             x[p, i] += dt * v[p, i]
@@ -217,13 +270,18 @@ def squash(name, speed=5.0, h=1.0, deepest=DEEPEST, tri=None, held=HELD, shapes=
     dt = 0.35 * h / np.sqrt(lam2 / m["rho"])
     front = x[:, 0].max()
     steps, keep = int(deepest / speed / dt), []
+    x0, pairs, found = x.copy(), np.zeros((40 * len(x), 2), np.int64), 0
+    look, stiff = max(int(0.15 * h / (2 * speed) / dt), 1), m["e"] * h * (1 if m["yields"] else 2)
     out, low = np.zeros((steps, 3)), list(shapes)
     for k in range(steps):
         deep = speed * k * dt
         stresses(x, v, cells, stress, strain, damage, alive, f, h, dt, m["e"], m["nu"], m["yields"], m["yields"] == 0)
         gather(f, cells, total)
+        if k % look == 0:
+            found = close_pairs(x, x0, np.unique(cells[alive]), h, pairs)
+        touch(x, v, total, pairs, found, h, stiff, 0.2 * np.sqrt(stiff * m["rho"] * h ** 3))
         out[k, 0] = deep
-        out[k, 1:] = move(x, v, total, mass, fixed, front - deep, speed, 2 * m["e"] * h if m["yields"] else 6 * m["e"] * h, dt, 1 - 0.3 * dt)
+        out[k, 1:] = move(x, v, total, mass, fixed, front - deep, held, speed, 2 * m["e"] * h if m["yields"] else 6 * m["e"] * h, dt, 1 - 0.3 * dt)
         if low and deep >= low[0]:
             low.pop(0)
             keep.append((deep, x.copy(), cells[alive]))
@@ -258,7 +316,7 @@ def main():
             print(f"{name} at {speed} m/s: {n} cubes, {g:.1f} g, front beam {y[2:25].mean():.0f} N, reaches 4000 N at {at[hard]:.1f} mm "
                   f"after {1e-3 * np.trapezoid(y[:hard + 1], at[:hard + 1]):.1f} J, pushes {np.average(height[loaded], weights=force[loaded]):.0f} mm above its lower edge", flush=True)
     with open(CURVES, "w", newline="", encoding="utf-8") as f:
-        f.write("# Force (N) of bumper nose v1 against a flat wall, printed solid, for each crash speed in m/s (python -m sim.bumper)\n")
+        f.write("# Force (N) of bumper v2 against a flat wall, printed solid, for each crash speed in m/s (python -m sim.bumper)\n")
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["depth_mm", *out])
         for k, x in enumerate(at):

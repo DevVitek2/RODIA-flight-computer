@@ -100,10 +100,19 @@ def test_squashed_block_is_as_stiff_as_the_textbook_says():
         assert np.polyfit(depth[on], force[on], 1)[0] == pytest.approx(bumper.MATERIALS[name]["e"] * 100 / 15, rel=0.12)
 
 
+def test_two_parts_of_the_bumper_cannot_pass_through_each_other():
+    behind, front = box(8, 10, 10), box(10, 10, 10)
+    front[:, :, 0] += 10                                               # a gap of 2 mm between the two
+    depth, force, *_ = bumper.squash("TPU", 2.0, deepest=3.5, tri=np.concatenate([behind, front]), held=3)
+    assert force[(depth > 1) & (depth < 1.7)].mean() < 20
+    on = depth > 2.8
+    assert np.polyfit(depth[on], force[on], 1)[0] == pytest.approx(bumper.MATERIALS["TPU"]["e"] * 100 / 15, rel=0.35)
+
+
 def test_the_bumper_weighs_as_much_as_its_file_says():
     filled, _ = bumper.cubes(bumper.triangles())
     assert filled.sum() == pytest.approx(bumper.volume(bumper.triangles()), rel=0.03)
-    assert bumper.kilograms("PLA") == pytest.approx(0.0188, rel=0.02)
+    assert bumper.kilograms("PLA") == pytest.approx(0.0344, rel=0.02)
 
 
 @pytest.mark.parametrize("speed, material", [(5, "TPU"), (20, "PLA")])

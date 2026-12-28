@@ -1,4 +1,4 @@
-"""The RC car drives into a solid wall with its bumper nose v1, printed in hard PLA or in soft TPU.
+"""The RC car drives into a solid wall with its bumper v2, printed in hard PLA or, as designed, in soft TPU.
 
 MuJoCo moves the car (body, four sprung wheels, RODIA on its flexible mount). This file adds the forces of the wall:
 first the bumper is squashed (sim/bumper.py), then the tyres touch, the arms bend back and the nose gives way. Most of
@@ -15,7 +15,7 @@ from .materials import Bumper, Crush, Hinge, springback
 DT = 2e-5                                      # s, simulation step
 T_HIT = 0.5                                    # s, the bumper touches the wall here
 MU_TYRE, MU_NOSE = 0.6, 0.3                    # friction against the wall
-FRONT = car.NOSE_X + bumper.FREE / 1000        # m, the bumper's front edge: 9 mm ahead of the tyres
+FRONT = car.NOSE_X + bumper.FREE / 1000        # m, the bumper's front edge: 18 mm ahead of the tyres
 
 
 def simulate(speed, material, seconds=4.0, dt=DT):

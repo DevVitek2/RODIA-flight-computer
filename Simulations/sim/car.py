@@ -19,7 +19,7 @@ WHEEL_Y = 0.0885           # so the car is 205 mm wide
 WHEEL_KG = 0.062           # tyre, rim, hub
 NOSE_X = 0.108             # gearbox and shock tops are 18 mm behind the front of the tyres
 IMU_Z = 0.100              # RODIA sits in the middle of the top plate
-BUMPER_Z = 0.0235          # the bumper is screwed under the chassis plate and pushes about 8 mm above its own lower edge
+BUMPER_Z = 0.0228          # the bumper is screwed under the chassis plate and pushes about 7 mm above its own lower edge
 
 # ---------------------------------------------------------------- printed mount
 # From a calculation with the real STL files of both brackets, cut into 1 mm cubes: x, y, z
@@ -87,7 +87,7 @@ def body_mass(bumper_kg=0.0):
     """Mass, centre of gravity and inertia of the car without wheels and mount."""
     all_parts = parts()
     if bumper_kg:
-        all_parts.append({"mass_g": 1000 * bumper_kg, "x": 128, "y": 0, "z": 24, "lx": 27, "ly": 100, "lz": 15})
+        all_parts.append({"mass_g": 1000 * bumper_kg, "x": 126, "y": 0, "z": 24, "lx": 27, "ly": 111, "lz": 22})
     m = np.array([float(p["mass_g"]) for p in all_parts]) / 1000
     c = np.array([[float(p[a]) for a in "xyz"] for p in all_parts]) / 1000
     s = np.array([[float(p["l" + a]) for a in "xyz"] for p in all_parts]) / 1000

@@ -192,7 +192,7 @@ RC car, collision & Load behind the bumper & PLA and TPU bumper into a wall at 5
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.98\textwidth]{bumper.png}
-\caption{The bumper \texttt{bumper\_nose\_v1} of the car, pressed flat by a wall. Both bumpers have the same shape, only the material is different.}
+\caption{The bumper \texttt{bumper\_v2} of the car, squashed by a wall. Both bumpers have the same shape. TPU is the real material, PLA is a hard comparison.}
 \end{figure}
 
 \noindent\begin{minipage}[c]{0.56\textwidth}
@@ -200,26 +200,26 @@ RC car, collision & Load behind the bumper & PLA and TPU bumper into a wall at 5
 \end{minipage}\hfill
 \begin{minipage}[c]{0.41\textwidth}
 \begin{itemize}[leftmargin=*]
-  \item \textbf{PLA} is hard. It breaks at about 300\,N and takes 13\,J of energy at 5\,m/s.
-  \item \textbf{TPU} is soft. It bends at about 50\,N and takes only 6.5\,J.
-  \item After 17 to 19\,mm both are flat and pass on the whole load.
+  \item \textbf{TPU} is soft. In the collisions it folds by 10 to 17\,mm and takes 17 to 19\,J of energy.
+  \item \textbf{PLA} is hard. It gives way by only 1 to 4\,mm and takes 3\,J.
+  \item Above 4\,kN (dashed line) the front of the car gives way instead of the bumper.
 \end{itemize}
 \end{minipage}
 
 \subsection{Collision at 5\,m/s}
 
-\simulation{wall_pla_5}{PLA bumper, 5\,m/s}{just before the wall}{0.510\,s: strongest hit, 352\,g}{0.9\,s: rolls back}
-\simulation{wall_tpu_5}{TPU bumper, 5\,m/s}{just before the wall}{0.510\,s: strongest hit, 522\,g}{0.9\,s: rolls back}
+\simulation{wall_pla_5}{PLA bumper, 5\,m/s}{just before the wall}{0.506\,s: strongest hit, 551\,g}{0.9\,s: rolls back}
+\simulation{wall_tpu_5}{TPU bumper, 5\,m/s}{just before the wall}{0.508\,s: strongest hit, 242\,g}{0.9\,s: rolls back}
 
 \subsection{Collision at 10\,m/s}
 
-\simulation{wall_pla_10}{PLA bumper, 10\,m/s}{just before the wall}{0.507\,s: strongest hit, 696\,g}{0.9\,s: upside down}
-\simulation{wall_tpu_10}{TPU bumper, 10\,m/s}{just before the wall}{0.507\,s: strongest hit, 748\,g}{0.9\,s: jumps up, stays upright}
+\simulation{wall_pla_10}{PLA bumper, 10\,m/s}{just before the wall}{0.506\,s: strongest hit, 704\,g}{0.9\,s: tips, stays upright}
+\simulation{wall_tpu_10}{TPU bumper, 10\,m/s}{just before the wall}{0.507\,s: strongest hit, 440\,g}{0.9\,s: lands upside down}
 
 \subsection{Collision at 20\,m/s}
 
-\simulation{wall_pla_20}{PLA bumper, 20\,m/s}{just before the wall}{0.506\,s: strongest hit, 946\,g}{0.9\,s: rolls over}
-\simulation{wall_tpu_20}{TPU bumper, 20\,m/s}{just before the wall}{0.506\,s: strongest hit, 1030\,g}{0.9\,s: rolls over}
+\simulation{wall_pla_20}{PLA bumper, 20\,m/s}{just before the wall}{0.505\,s: strongest hit, 906\,g}{0.9\,s: in the air}
+\simulation{wall_tpu_20}{TPU bumper, 20\,m/s}{just before the wall}{0.508\,s: strongest hit, 762\,g}{0.9\,s: turns over in the air}
 
 \newpage
 \subsection{Comparison}
@@ -228,11 +228,13 @@ RC car, collision & Load behind the bumper & PLA and TPU bumper into a wall at 5
 
 \noindent\textbf{Conclusion:}
 \begin{itemize}
-  \item \textbf{The hard PLA bumper is better at every speed.} The difference is large at 5\,m/s (352 instead of 522\,g) and below 10\,\% at 10 and 20\,m/s.
-  \item The soft TPU bumper is pressed flat too early, the rest of the hit then goes straight into the car.
-  \item \textbf{Both bumpers are too small for these speeds.} The car carries 20\,J at 5\,m/s and 314\,J at 20\,m/s, the PLA bumper takes only 13 to 20\,J.
-  \item Every collision is above $\pm$320\,g, but only for 1 to 3\,ms.
-  \item A longer bumper should help more than a softer one (not simulated).
+  \item \textbf{The soft TPU bumper is better at every speed:} 242 instead of 551\,g at 5\,m/s, 440 instead of 704\,g at 10\,m/s and 762 instead of 906\,g at 20\,m/s.
+  \item \textbf{At 5\,m/s the TPU bumper protects the car.} It takes almost all of the 20\,J the car carries, and the front of the car is not damaged.
+  \item The PLA bumper hardly gives way. It passes the hit on, and the front of the car is crushed already at 5\,m/s.
+  \item At 20\,m/s the car carries 317\,J. That is far too much for any bumper of this size, so the difference is small.
+  \item TPU springs back. At 10\,m/s it throws the car back three times faster than PLA, and the car lands upside down with a second hit of 286\,g.
+  \item Five of the six collisions are above $\pm$320\,g, but only for 1 to 4\,ms.
+  \item The car was simulated without its new case and rear wing. With them it is heavier and the bumper has to take more energy.
 \end{itemize}
 
 \newpage
@@ -243,8 +245,8 @@ RC car, collision & Load behind the bumper & PLA and TPU bumper into a wall at 5
 \noindent\textbf{What this means for RODIA:}
 \begin{itemize}
   \item \textbf{A $\pm$16\,g accelerometer is not enough} for the launch and the drive on soil. With $\pm$32\,g all 19 simulations without a collision are covered.
-  \item \textbf{A high-g accelerometer is needed for the collisions.} With $\pm$320\,g it shows that a hit happened and how long it lasted, but not its highest value. That needs about $\pm$1000\,g or more.
-  \item For rotation $\pm$2000\,$^\circ$/s was enough in all 25 simulations, the fastest was 1750\,$^\circ$/s. The $\pm$4000\,$^\circ$/s required in the technical overview leave a reserve.
+  \item \textbf{A high-g accelerometer is needed for the collisions.} With $\pm$320\,g it records the TPU bumper at 5\,m/s completely. At higher speeds it shows only how long the hit lasted, the highest value needs about $\pm$1000\,g.
+  \item For rotation $\pm$2000\,$^\circ$/s was enough in all 25 simulations, the fastest was 1676\,$^\circ$/s. The $\pm$4000\,$^\circ$/s required in the technical overview leave a reserve.
   \item The vibration of the drone and the car is below 300\,Hz, but a hit can last only 1\,ms. With 4000 samples per second such a hit still has 4 points.
 \end{itemize}
 

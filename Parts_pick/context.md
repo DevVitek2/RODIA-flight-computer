@@ -47,12 +47,14 @@ what the drone system was never designed for: high-g and fast-spin sensing, logg
 - **Typical packs:** RC car **2S or 3S**; Trinity rocket and drones **6S**. So the design point is 6S (25.2 V max),
   but everything must still work on 2S (6.0 V empty): check buck dropout and servo/5 V rails at the low end too.
 - **Servos:** on their own buck rail, sized for their **stall** current.
-  - Rocket: **small servos** that only open something (hatch, parachute release): micro class, about 1 A stall.
+  - Rocket: **two servos** on Trinity (Vit, 2026-12-21): one deploys the arms, one deploys the parachute. Small
+    servos that only release something: micro class, about 1 A stall (arms servo load to confirm).
   - RC car: possibly **steering**; that servo is not chosen yet. A steering servo can be standard 6 V or HV 7.4 V
     with 2–5 A stall, so whether RODIA should drive it is the main open question for the servo buck.
-  - Number of outputs: **2 or 4**, not decided yet.
+  - Number of outputs: **4** (Vit, 2026-12-22).
   - When picking the servo buck, show what each option allows (rocket-only vs. also RC car steering).
-- **Pyro:** **e-match**, as on Pathfinder. Fed straight from the battery, so up to 25.2 V instead of Pathfinder's
+- **Pyro:** **3 channels** (Vit, 2026-12-22): drop the motor tube, open the arms by cutting a string, third =
+  parachute backup (or air-start ignition, open). **e-match**, as on Pathfinder. Fed straight from the battery, so up to 25.2 V instead of Pathfinder's
   lower voltage: this needs a different circuit (MOSFET ≥ 40 V, gate driver, gate pull-down). An e-match of about
   1–2 Ω across 25 V draws a large current spike, so check MOSFET pulse current, trace width and whether a series
   resistor or current limit is wanted.
@@ -88,8 +90,8 @@ Source: `~/kicad/RODIA Pathfinder/middle - Main - Trinity rocket /PCB2.3_RODIA_P
 | NCP1117-3.3 | 3.3 V LDO | SOT-223 |
 | BMP388 | barometer | Bosch 2 × 2 mm LGA (own library `BMP388`) |
 | AO3400A | N-MOSFET, pyro switch (30 V: **too low** for RODIA's ≥ 40 V rule) | SOT-23 |
-| Schottky diodes (D2, D3) | power OR-ing | SMA |
-| Diodes D1, D4: generic "D" in the schematic, type unknown (Vit doesn't remember) | unknown; don't reuse without checking the PCB2.3 netlist | SMB |
+| Schottky diodes (D2, D3) | power OR-ing: D2 USB VBUS → rail, D3 battery → rail (D3 also blocks a reversed battery for the logic) | SMA |
+| Diodes D1, D4: generic "D" in the schematic; **TVS** per PCB2_documentation.txt (exact type unknown) | D1 across USB VBUS, D4 across the battery input (cathode to +, anode to GND) | SMB |
 | USB-C 16-pin (HCTL HC-TYPE-C-16P-01A) + 5.1 k CC resistors | USB 2.0 | — |
 | XT30UPB-M | battery and pyro connector | own library `XT30UPB-M` |
 | KMR2 push buttons | BOOT, RESET | `SW_Push_1P1T-SH_NO_CK_KMR2xxG` |

@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "RODIA")(type "KiCad")(uri "${KIPRJMOD}/libs/RODIA.kicad_sym")(options "")(descr "RODIA project symbols (RP2354B, W25Q128JVSIQ from Raspberry Pi RP2350B minimal design)"))
+)

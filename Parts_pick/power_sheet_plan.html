@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RODIA power sheet</title>
+<meta name="claude:search" content="A proposed layout for the power schematic sheet of a small flight-computer board, drawn like a KiCad schematic. It shows six blocks (battery input, 5 V logic buck, USB-C with 5 V OR-ing, 3.3 V LDO, servo buck with four servo outputs, three pyro channels), the net names between them, the drawing order and which design decisions are still open.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f1ec,#141618);--sheet:light-dark(#ffffff,#1c1f22);--ink:light-dark(#1a1a1a,#e8e8e3);--mute:light-dark(#5b5b55,#a3a39b);
+--wire:light-dark(#008400,#4cc04c);--sym:light-dark(#840000,#e27a7a);--fill:light-dark(#ffffc2,#3a3920);--open:light-dark(#d9480f,#ff8a4c);
+--line:light-dark(#d8d6cc,#33373b);--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 12px;color:var(--sym);font-weight:700}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px;color:var(--sym)}
+p{margin:0 0 10px;max-width:70ch}
+.lead{font-size:17px}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin-top:10px}
+.key span::before{content:"";display:inline-block;width:26px;height:0;border-top:2px solid var(--wire);vertical-align:middle;margin-right:8px}
+.key span.o::before{border-top:2px dashed var(--open)}
+.key span.s::before{width:14px;height:10px;border:1.8px solid var(--sym);background:var(--fill)}
+figure{margin:0;background:var(--sheet);border:1px solid var(--line);border-radius:8px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:1080px;height:auto}
+figcaption{padding:10px 16px 14px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.w{fill:none;stroke:var(--wire);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.s{fill:var(--fill);stroke:var(--sym);stroke-width:1.8}
+.p{fill:none;stroke:var(--sym);stroke-width:2}
+.g{fill:none;stroke:var(--sym);stroke-width:1.8}
+.o{stroke:var(--open);stroke-dasharray:6 4}
+.s.o{fill:none}
+.d{fill:var(--wire)}
+.gl{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2}
+.f{fill:none;stroke:var(--line);stroke-width:1.6}
+text{font-family:var(--sans)}
+.l{font-size:12px;fill:var(--ink)}
+.b{font-weight:600;font-size:13px}
+.sm{font-size:11px;fill:var(--mute)}
+.pn{font:11px var(--mono);fill:var(--sym)}
+.n{font:12px var(--mono);fill:var(--ink)}
+.h{font-size:15px;font-weight:600;fill:var(--sym)}
+.nt{font-size:12px;fill:var(--mute)}
+.op{fill:var(--open)}
+.tb{fill:var(--sheet);stroke:var(--sym);stroke-width:1.4}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.steps li{background:var(--sheet);padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-content:start}
+.steps b{grid-row:span 3;font-size:30px;line-height:1;color:var(--sym);font-weight:700}
+.steps strong{font-size:17px}
+.steps span{font-size:15px;color:var(--mute)}
+.steps em{font-style:normal;font-size:15px}
+.steps em.o{color:var(--open);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px}
+table{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--line);border-radius:8px;font-size:15px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td code{font:14px var(--mono);color:var(--sym);white-space:nowrap}
+td.y{color:var(--wire);font-weight:600}td.no{color:var(--mute)}
+.open{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.open li{background:var(--sheet);border:1px solid var(--line);border-left:4px solid var(--open);border-radius:6px;padding:10px 14px;font-size:15px}
+.open li b{color:var(--open)}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+<h1>RODIA power sheet</h1>
+<p class="lead">How the power schematic should look: six blocks on one sheet, drawn from the battery inward. Every block ends in a named net, and the MCU sheet only needs <code>+3V3</code> from here.</p>
+<div class="key"><span>decided wire</span><span class="o">open decision</span><span class="s">part (placeholder)</span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<figure>
+<div class="scroll">
+<svg id="sch" viewBox="0 0 1400 790" role="img" aria-label="Proposed power sheet: battery input, 5 V logic buck, USB-C and 5V_SYS OR-ing, 3.3 V LDO, servo buck with four outputs and three pyro channels, connected by named nets"></svg>
+</div>
+<figcaption>Proposed layout of the Power sheet. Reference designators and values are placeholders until each part is picked; dashed orange parts are decisions still open.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Drawing order: from the battery inward</h2>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+<div>
+<h2>Net names</h2>
+<table class="stack"><thead><tr><th>Net</th><th>Carries</th><th>From → to</th></tr></thead><tbody id="nets"></tbody></table>
+</div>
+<div>
+<h2>What runs from what</h2>
+<table><thead><tr><th>Connected</th><th>Logic, sensors, SD, GPS, ELRS</th><th>Pi</th><th>Servos</th><th>Pyro</th></tr></thead><tbody id="modes"></tbody></table>
+<p class="small" style="margin-top:10px">On a drone or Trinity the ESC → FC harness stays as it is; a VBAT + GND pair runs from the ESC's battery pads to RODIA's pads, and the UART cable goes to the FC as usual.</p>
+<h2 style="margin-top:26px">Still open</h2>
+<ul class="open" id="open"></ul>
+</div>
+</div></section>
+
+<script>
+{
+const S=[];
+const P=s=>S.push(s);
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const w=(...a)=>P(`<polyline class="w" points="${pts(a)}"/>`);
+const wo=(...a)=>P(`<polyline class="w o" points="${pts(a)}"/>`);
+const dot=(x,y)=>P(`<circle class="d" cx="${x}" cy="${y}" r="3.2"/>`);
+const t=(x,y,s,c='l',a='start')=>P(`<text class="${c}" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`);
+const gnd=(x,y)=>P(`<path class="g" d="M${x-9} ${y}h18M${x-5.5} ${y+4}h11M${x-2} ${y+8}h4"/>`);
+const res=(x,y1,y2,n,side=1)=>{const m=(y1+y2)/2;w([x,y1],[x,m-12]);w([x,m+12],[x,y2]);P(`<rect class="s" x="${x-5}" y="${m-12}" width="10" height="24"/>`);if(n)t(x+side*10,m+4,n,'l',side>0?'start':'end')};
+const cap=(x,y1,y2,n,pol)=>{const m=(y1+y2)/2;w([x,y1],[x,m-3]);w([x,m+3],[x,y2]);P(`<path class="p" d="M${x-10} ${m-3}h20M${x-10} ${m+3}h20"/>`);if(pol)t(x-14,m-6,'+','l','middle');if(n)t(x+14,m+4,n)};
+const dio=(x1,x2,y,n,o)=>{const m=(x1+x2)/2,c=o?' o':'';P(`<polyline class="w${c}" points="${x1},${y} ${m-7},${y}"/><polyline class="w${c}" points="${m+7},${y} ${x2},${y}"/><path class="s${c}" d="M${m-7} ${y-7}L${m+7} ${y}L${m-7} ${y+7}Z"/><path class="p${c}" d="M${m+7} ${y-7}v14"/>`);if(n)t(m,y-12,n,o?'l op':'l','middle')};
+const tvs=(x,y1,y2,n)=>{const m=(y1+y2)/2;w([x,y1],[x,m-7]);w([x,m+7],[x,y2]);P(`<path class="s" d="M${x-7} ${m+7}L${x} ${m-7}L${x+7} ${m+7}Z"/><path class="p" d="M${x-10} ${m-10}l3 3h14l3 3"/>`);if(n)t(x+13,m+4,n)};
+const led=(x,y1,y2,n)=>{const m=(y1+y2)/2;w([x,y1],[x,m-7]);w([x,m+7],[x,y2]);P(`<path class="s" d="M${x-7} ${m-7}H${x+7}L${x} ${m+7}Z"/><path class="p" d="M${x-7} ${m+7}h14M${x+10} ${m-3}l6 -6M${x+12} ${m+3}l6 -6"/>`);if(n)t(x+20,m+8,n)};
+const ind=(x1,x2,y,n)=>{const s=(x2-x1)/4;let d=`M${x1} ${y}`;for(let i=0;i<4;i++)d+=`a${s/2} ${s/2} 0 0 1 ${s} 0`;P(`<path class="p" d="${d}"/>`);if(n)t((x1+x2)/2,y-14,n,'l','middle')};
+const fuse=(x1,x2,y,n)=>{P(`<rect class="s" x="${x1}" y="${y-6}" width="${x2-x1}" height="12"/><path class="p" d="M${x1} ${y}h${x2-x1}"/>`);t((x1+x2)/2,y-11,n,'l','middle')};
+const jmp=(x1,x2,y,n,o)=>{const c=o?' o':'';P(`<path class="s${c}" d="M${x1+12} ${y-7}a7 7 0 0 0 0 14Z"/><path class="s${c}" d="M${x2-12} ${y-7}a7 7 0 0 1 0 14Z"/><polyline class="w${c}" points="${x1},${y} ${x1+5},${y}"/><polyline class="w${c}" points="${x2-5},${y} ${x2},${y}"/>`);if(n)t((x1+x2)/2,y-13,n,o?'l op':'l','middle')};
+const ic=(x,y,W,H,n,sub)=>{P(`<rect class="s" x="${x}" y="${y}" width="${W}" height="${H}" rx="2"/>`);t(x+W/2,y+H/2-2,n,'l b','middle');if(sub)t(x+W/2,y+H/2+14,sub,'l sm','middle')};
+const pin=(x,y,s,a='start')=>t(x,y+4,s,'pn',a);
+const gl=(x,y,s,side)=>{const W=20+s.length*7.4,d=side==='R'?1:-1,e=x+d*W;P(`<path class="gl" d="M${x} ${y}L${x+d*7} ${y-9}H${e}V${y+9}H${x+d*7}Z"/>`);t(x+d*12,y+4,s,'n',d>0?'start':'end')};
+const frame=(x,y,W,H,n,s)=>{P(`<rect class="f" x="${x}" y="${y}" width="${W}" height="${H}" rx="6"/>`);t(x+14,y+24,`${n} · ${s}`,'h')};
+const note=(x,y,s,o)=>t(x,y,s,o?'nt op':'nt');
+const q=(x,y,n)=>{P(`<rect class="s" x="${x-14}" y="${y}" width="28" height="44" rx="2"/>`);t(x,y+26,n,'l sm','middle')};
+
+/* 1 battery input */
+frame(20,20,430,290,'1','Battery input');
+P(`<rect class="s" x="40" y="82" width="36" height="86" rx="2"/>`);t(58,190,'J1 pads','l','middle');
+pin(72,100,'+','end');pin(72,150,'−','end');w([76,100],[86,100]);w([76,150],[86,150]);
+w([86,100],[400,100]);gl(400,100,'VBAT','R');
+w([86,150],[105,150],[105,205]);gnd(105,205);
+dot(150,100);tvs(150,100,205,'D1');t(163,172,'TVS','sm');gnd(150,205);
+dot(205,100);cap(205,100,205,'C1',true);gnd(205,205);t(219,172,'polymer','sm');
+dot(255,100);cap(255,100,205,'C2');gnd(255,205);t(269,172,'MLCC','sm');
+dot(310,100);res(310,100,160,'R1');dot(310,160);res(310,160,220,'R2',-1);gnd(310,220);
+w([310,160],[350,160]);dot(335,160);cap(335,160,220,'');gnd(335,220);
+gl(350,160,'VBAT_SENSE','R');t(355,184,'→ ADC pin','sm');
+note(40,262,'Solder pads, TVS right at the pads, polymer bulk cap');
+note(40,280,'against hot-plug ringing. Divider ≈ 11:1 to the ADC.');
+
+/* 2 logic buck */
+frame(470,20,450,290,'2','5 V logic buck');
+gl(530,100,'VBAT','L');dio(530,590,100,'D2');
+w([590,100],[660,100]);dot(615,100);cap(615,100,205,'C5');gnd(615,205);t(629,172,'hold-up','sm');
+ic(660,70,110,110,'U1','5 V buck');pin(665,100,'VIN');pin(765,100,'SW','end');pin(765,150,'FB','end');
+w([715,180],[715,205]);gnd(715,205);
+w([770,100],[782,100]);ind(782,822,100,'L1');w([822,100],[905,100]);
+dot(845,100);res(845,100,150,'R3');dot(845,150);res(845,150,205,'R4');gnd(845,205);w([770,150],[845,150]);
+dot(880,100);cap(880,100,205,'');gnd(880,205);t(866,160,'C6','l','end');
+w([905,100],[905,250]);gl(905,250,'5V_BUCK','L');
+note(490,250,'Set ≈ 5.2 V, so the battery');
+note(490,268,'wins over USB on 5V_SYS.');
+note(490,292,'5V_BUCK also feeds the Raspberry Pi connector.');
+
+/* 3 USB-C and 5V_SYS */
+frame(940,20,440,400,'3','USB-C and 5V_SYS');
+P(`<rect class="s" x="955" y="70" width="40" height="200" rx="2"/>`);t(975,290,'J2 USB-C','l','middle');
+[['VBUS',90],['D+',130],['D−',150],['CC1',190],['CC2',210],['GND',250]].forEach(([s,y])=>{pin(991,y,s,'end');w([995,y],[1003,y])});
+w([1003,90],[1030,90]);fuse(1030,1070,90,'F1');w([1070,90],[1225,90]);
+dot(1210,90);tvs(1210,90,150,'');t(1196,124,'D5','l','end');gnd(1210,150);
+dio(1225,1275,90,'D6');w([1275,90],[1300,90]);
+w([1003,130],[1050,130]);w([1003,150],[1050,150]);ic(1050,116,50,48,'U2','');t(1075,186,'ESD','sm','middle');
+w([1100,130],[1112,130]);gl(1112,130,'USB_D+','R');w([1100,150],[1112,150]);gl(1112,150,'USB_D−','R');
+w([1003,190],[1100,190]);res(1100,190,250,'R5 5.1k');gnd(1100,250);
+w([1003,210],[1060,210]);res(1060,210,250,'R6 5.1k',-1);gnd(1060,250);
+w([1003,250],[1020,250],[1020,262]);gnd(1020,262);
+gl(1225,320,'5V_BUCK','L');dio(1225,1275,320,'D7');w([1275,320],[1300,320]);
+gl(1150,370,'FC_5V','L');jmp(1150,1195,370,'JP3',true);wo([1195,370],[1225,370]);dio(1225,1275,370,'D8',true);wo([1275,370],[1300,370]);
+w([1300,90],[1300,320]);wo([1300,320],[1300,370]);dot(1300,230);dot(1300,320);
+w([1300,230],[1312,230]);gl(1312,230,'5V_SYS','R');
+note(960,404,'FC 5 V input: drop or keep?',true);
+note(1140,404,'Schottky or ideal diodes: at part picking');
+
+/* 4 LDO */
+frame(940,440,440,260,'4','3.3 V LDO and 5 V users');
+gl(1010,500,'5V_SYS','L');w([1010,500],[1100,500]);dot(1040,500);cap(1040,500,580,'');gnd(1040,580);t(1054,548,'C7','l');
+ic(1100,475,90,60,'U3','3.3 V LDO');w([1145,535],[1145,580]);gnd(1145,580);
+w([1190,500],[1300,500]);dot(1225,500);cap(1225,500,580,'');gnd(1225,580);t(1239,548,'C8','l');
+dot(1268,500);res(1268,500,545,'');led(1268,545,585,'');gnd(1268,585);t(1290,560,'power LED','sm');
+gl(1300,500,'+3V3','R');t(1305,524,'→ MCU sheet','sm');
+note(960,632,'5V_SYS also feeds the 5 V pins of the GPS, ELRS,');
+note(960,650,'spare UART and pitot connectors.');
+note(960,676,'LDO ≥ 500 mA (3.3 V budget ≈ 375 mA).');
+
+/* 5 servo buck */
+frame(470,330,450,370,'5','Servo buck and rail');
+gl(530,400,'VBAT','L');w([530,400],[580,400]);dot(552,400);cap(552,400,480,'');gnd(552,480);t(566,452,'C9','l');
+ic(580,370,100,100,'U4','servo buck');t(630,446,'≥ 3 A','sm','middle');pin(585,400,'VIN');pin(675,400,'SW','end');pin(675,440,'FB','end');
+w([630,470],[630,488]);gnd(630,488);
+w([680,400],[690,400]);ind(690,730,400,'L2');w([730,400],[830,400]);
+dot(750,400);res(750,400,440,'');t(740,424,'R8','l','end');dot(750,440);res(750,440,495,'');t(740,474,'R9','l','end');gnd(750,495);
+w([680,440],[750,440]);w([750,440],[762,440]);jmp(762,800,440,'JP1');w([800,440],[812,440]);res(812,440,495,'R10');gnd(812,495);
+jmp(830,866,400,'JP2',true);w([866,400],[905,400]);
+dot(882,400);cap(882,400,480,'',true);gnd(882,480);t(896,452,'C10','l');
+w([905,400],[905,545]);w([532,545],[905,545]);t(700,537,'VSERVO','n','middle');
+[520,610,700,790].forEach((x,i)=>{P(`<rect class="s" x="${x}" y="575" width="56" height="26" rx="2"/>`);t(x+28,592,`S${i+1}`,'l sm','middle');
+ w([x+28,575],[x+28,545]);dot(x+28,545);w([x+12,601],[x+12,614]);t(x+12,628,`SERVO${i+1}`,'pn','middle');w([x+44,601],[x+44,610]);gnd(x+44,610)});
+note(490,660,'JP1: open = 5 V, closed = 6 V.');
+note(490,678,'JP2 open = feed VSERVO from an outside BEC: keep it?',true);
+
+/* 6 pyro */
+frame(20,330,430,370,'6','Pyro × 3');
+gl(88,380,'VBAT','L');jmp(88,128,380,'arming?',true);w([128,380],[425,380]);t(420,372,'VPYRO','n','end');
+[[160,1],[270,2],[380,3]].forEach(([x,i])=>{
+ dot(x,380);w([x,380],[x,405]);P(`<rect class="s" x="${x-11}" y="405" width="22" height="40" rx="2"/>`);t(x-15,430,`J${i+2}`,'l','end');pin(x+15,414,'+');pin(x+15,438,'−');
+ w([x,445],[x,470]);q(x,470,`Q${i}`);w([x,514],[x,530]);gnd(x,530);
+ dot(x,458);w([x,458],[x+28,458]);res(x+28,458,520,'');w([x+28,520],[x+28,600]);t(x+28,632,`PYRO${i}_SENSE`,'pn','middle');
+ w([x-32,492],[x-14,492]);P(`<path class="s" d="M${x-52} 482L${x-34} 492L${x-52} 502Z"/>`);
+ dot(x-24,492);res(x-24,492,550,'');gnd(x-24,550);
+ w([x-62,492],[x-52,492]);w([x-62,492],[x-62,600]);t(x-62,615,`PYRO${i}_FIRE`,'pn','middle');
+});
+note(40,662,'Each MOSFET ≥ 40 V with gate driver and pull-down;');
+note(40,680,'continuity sense to an ADC pin per channel.');
+
+/* title block */
+P(`<rect class="tb" x="940" y="718" width="440" height="56" rx="2"/>`);
+t(956,742,'RODIA · Power sheet · proposal','l b');t(956,762,'2026-12-22 · dashed orange = open decision','l sm');
+
+document.getElementById('sch').innerHTML=S.join('');
+
+const steps=[
+['Battery input','Pads, TVS, bulk caps, divider to the ADC.','Decide first: regulators 40 V or 60 V class (sets the TVS).',true],
+['5 V logic buck','Schottky + hold-up cap, buck IC, inductor, caps, feedback divider ≈ 5.2 V.','The hardest pick: 6S plus spikes, small, in stock at JLCPCB.',false],
+['USB-C and 5V_SYS','USB-C, two 5.1 k CC resistors, fuse, ESD, OR-ing diodes.','Decide: the FC 5 V input, drop or keep.',true],
+['3.3 V LDO','LDO ≥ 500 mA, caps, power LED, out to +3V3.','Milestone: MCU and power start from USB alone.',false],
+['Servo buck and rail','Buck ≥ 3 A, JP1 5/6 V, bulk cap, 4 servo headers.','Decide: JP2 for an outside BEC, yes or no.',true],
+['Pyro × 3','3 MOSFETs ≥ 40 V, gate drivers, pull-downs, continuity sense, connectors.','Decide: arming switch; air-start and nichrome rating.',true]];
+document.getElementById('steps').innerHTML=steps.map(([a,b,c,o],i)=>`<li><b>${i+1}</b><strong>${a}</strong><span>${b}</span><em${o?' class="o"':''}>${c}</em></li>`).join('');
+
+const nets=[
+['VBAT','Battery, 6–25.2 V','Pads → both bucks, pyro, divider'],
+['VPYRO','Battery after the arming switch','Only if the switch is kept'],
+['VBAT_SENSE','Battery ÷ ≈ 11','Divider → ADC pin'],
+['5V_BUCK','≈ 5.2 V from the logic buck','Buck → Pi connector, OR-ing'],
+['VBUS','USB 5 V','USB-C → fuse → OR-ing'],
+['FC_5V','5 V from the FC connector','Open: drop or keep'],
+['5V_SYS','Main 5 V','OR-ing → LDO, GPS, ELRS, UART, pitot'],
+['+3V3','3.3 V','LDO → MCU sheet (already used there)'],
+['VSERVO','5 or 6 V','Servo buck → 4 servo headers'],
+['PYRO1–3_FIRE','Fire signal','GPIO → gate driver'],
+['PYRO1–3_SENSE','Continuity','E-match → ADC pin'],
+['SERVO1–4','PWM','GPIO → servo headers'],
+['USB_D+ / USB_D−','USB data','ESD → MCU sheet (labels exist)']];
+document.getElementById('nets').innerHTML=nets.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+const Y='<td class="y">yes</td>',N='<td class="no">no</td>';
+const modes=[['USB only',[1,0,0,0]],['FC 5 V only, if kept',[1,0,0,0]],['Battery (± USB, ± FC)',[1,1,1,1]]];
+document.getElementById('modes').innerHTML=modes.map(([a,v])=>`<tr><td>${a}</td>${v.map(x=>x?Y:N).join('')}</tr>`).join('');
+
+const open=[
+['Regulator rating','40 V or 60 V class, after the TVS clamp is checked on a datasheet.'],
+['FC 5 V input','Drop it (USB already does the logic-only job) or keep it behind JP3 and a diode.'],
+['JP2','Let an outside BEC feed the servo rail, e.g. an RC car ESC.'],
+['Arming switch','One shared switch in the pyro feed, ahead of all three channels.'],
+['Air-start','If RODIA lights the motor, that channel needs igniter / nichrome rating.'],
+['OR-ing diodes','Plain Schottky (≈ 0.3–0.4 V drop) or ideal-diode ICs.']];
+document.getElementById('open').innerHTML=open.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('');
+}
+</script>
+</body>
+</html>

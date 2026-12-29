@@ -13,7 +13,9 @@ How RODIA is planned to look: a 36 × 36 mm two-sided board on the standard 30.5
 - **Top side:** drone FC and GPS connectors (JST-SH), USB-C, SWD debug, 3 pyro screw terminals, 3 × 4 servo pin header, battery solder pads (VBAT / GND, wired from the ESC like on an ESC), MCU, flash, barometer and three status LEDs (green, red, blue).
 - **Bottom side:** Raspberry Pi SPI, spare SPI, ELRS, spare UART, I²C (pitot airspeed sensor), microSD, two IMUs of different types, power regulators and pyro MOSFETs.
 
-The interactive version is [`Docum/RODIA_board_sketch_3D.html`](Docum/RODIA_board_sketch_3D.html): download it and open it in a browser to rotate the board and hover over parts for details (it loads three.js from the internet).
+**Interactive 3D version:** [open it in your browser](https://claude.ai/artifact/PNBpUpJQxTAoTTsZuetzKQ) to rotate the board and hover over parts for details.
+
+You can also download [`Docum/RODIA_board_sketch_3D.html`](Docum/RODIA_board_sketch_3D.html) and open it locally (it needs an internet connection to load three.js).
 
 ## Documents
 

@@ -237,11 +237,9 @@ part({ name:'RESET button', info:'MCU reset', x:-9.5, y:-2.8, w:4.2, d:2.8, h:1.
   const foam = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3, 4.6), new THREE.MeshStandardMaterial({ color:0xf5f5f5, transparent:true, opacity:.35, roughness:1 }));
   foam.position.set(7.5, top + 1.5, 2.5); scene.add(foam);
 }
-part({ name:'Buzzer', info:'Small passive SMD buzzer (≈5 × 5 mm), driven by PWM', x:-2.2, y:-7.2, w:5, d:5, h:3, color:COL.sig, material:mat(0x111111) });
-[[-8, -7], [4, -6.5]].forEach(([lx, ly], i) => {
-  const g = part({ name: `RGB LED ${i+1}`, info:'Addressable RGB LED (WS2812-type), one data pin for both', x:lx, y:ly, w:3.5, d:3.5, h:1, color:COL.sig, material:mat(0xf4f4f4) });
-  const glow = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, .1, 20), mat([0x33ff88, 0x3399ff][i], { emissive:[0x33ff88, 0x3399ff][i], emissiveIntensity:1 }));
-  glow.position.y = 1.05; g.add(glow);
+[['Green','system',0x33ff66],['Red','error',0xff3333],['Blue','logging',0x3399ff]].forEach(([c, use, col], i) => {
+  part({ name: `${c} LED`, info:`Status LED (${use}), 0603, one GPIO`, x:-10 + i*2.4, y:-7, w:.8, d:1.6, h:.6, color:COL.sig,
+    material:mat(col, { emissive:col, emissiveIntensity:1 }) });
 });
 part({ name:'Battery divider', info:'Voltage divider to an ADC pin (≈ 11:1)', x:-6, y:-11.3, w:2, d:1.2, h:.5, color:COL.sens, material:M.chip });
 

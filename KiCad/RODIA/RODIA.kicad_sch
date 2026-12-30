@@ -8,7 +8,7 @@
 		(title "RODIA - Rocket Onboard Drone Interface Avionics")
 		(date "2026-12-30")
 		(rev "REV1")
-		(company "Manhattan Rockets")
+		(company "Vít Krejčí")
 		(comment 1 "Successor of RODIA Pathfinder (PCB2.3)")
 		(comment 2 "Parts: JLCPCB assembly, LCSC number in the LCSC field")
 	)
@@ -14798,6 +14798,16 @@
 			(justify left)
 		)
 		(uuid "b2f9c2b7-ad70-4ec2-a6fd-45fa41a05520")
+	)
+	(text "is it necessary?"
+		(exclude_from_sim no)
+		(at 305.054 60.452 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "b38f1f49-0822-4829-ba9e-0c3dde162625")
 	)
 	(text "BARO"
 		(exclude_from_sim no)

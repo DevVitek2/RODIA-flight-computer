@@ -95,7 +95,7 @@ RP2354B & QFN-80, $10 \times 10$\,mm & 48 & 8 & 2\,MB in the package \\
 \newpage
 \noindent\textbf{List of components:}
 \begin{itemize}
-  \item battery connector (XT30),
+  \item battery solder pads (VBAT, GND),
 
   \item TVS diode,
   \item bulk input capacitors,
@@ -119,7 +119,7 @@ RP2354B & QFN-80, $10 \times 10$\,mm & 48 & 8 & 2\,MB in the package \\
 \noindent\textbf{Requirements:}
 \begin{itemize}
   \item The sensors must keep providing valid data beyond the limits of a typical drone flight controller, whose IMU saturates at about $\pm$24\,g and $\pm$2000\,$^\circ$/s (about 5.6 revolutions per second). A rocket can exceed both during boost and in fast spin.
-  \item It must include two 6-axis IMUs (accelerometer and gyroscope) of different types, ideally from different manufacturers, whose data can be fused into an orientation. Both share the sensor SPI bus, each with its own chip select.
+  \item It must include two 6-axis IMUs (accelerometer and gyroscope) of different types, ideally from different manufacturers, whose data can be fused into an orientation. Each IMU must have its own SPI bus, so that a fault on one bus cannot disable both. The barometer may share one of them.
   \item Each accelerometer must have a measurement range greater than $\pm$16\,g.
   \item Each gyroscope must have a measurement range of at least $\pm$4000\,$^\circ$/s.
   \item It must include a barometer for altitude measurement, similar to the BMP388 used on RODIA Pathfinder.
@@ -170,7 +170,6 @@ BMP390 & Bosch & 300--1250\,hPa & Successor of the BMP388 with lower noise, pin-
   \item It must provide four servo outputs (signal, 5\,V servo rail and GND). Four outputs allow aerodynamic stabilisation of a rocket with four independently controlled fins, controlling pitch, yaw and roll. The outputs can also drive servos for other tasks, for example parachute deployment. The servo signal must support update rates of at least 200\,Hz, as used by digital servos, so that the stabilisation loop is not limited to the 50\,Hz of analog servos.
   \item It must provide three pyro channel connectors, each connected to its own battery-fed pyro circuit.
   \item It must provide an I\textsuperscript{2}C connector for an external airspeed sensor (pitot tube), so that ready-made drone airspeed modules can be connected directly, for example the Holybro Digital Air Speed Sensor or the Matek ASPD-4525 (both based on the MS4525DO, I\textsuperscript{2}C address 0x28). The connector must supply 5\,V, since modules such as the Matek ASPD-4525 are powered from 5\,V. These modules measure airspeeds up to about 100\,m/s; faster vehicles need a module with a higher pressure range.
-  \item The remaining unused GPIOs must be available as labelled solder pads along the board edge, with 3.3\,V and GND pads next to them.
 \end{itemize}
 
 \subsection{Other connections}

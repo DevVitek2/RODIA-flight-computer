@@ -13,7 +13,7 @@ Lines marked **TBD** are still open: ask Vit when a decision depends on them, th
 - `../Docum/RODIA_technical_overview_EN.pdf`: the requirements and example components for each functional block
   (microcontroller, power circuit, sensors, connections). This is the main input for part picking.
 
-The PDFs are the current version; the `.tex` sources next to them may be behind.
+The PDFs are the current version; the `.tex` sources in `../Docum/source/` may be behind.
 
 **The project's repos are on Vit's GitHub (`DevVitek2`):**
 
@@ -65,6 +65,8 @@ what the drone system was never designed for: high-g and fast-spin sensing, logg
 ## Physical constraints
 
 - Board outline 30.5 × 30.5 mm mounting pattern; may grow to 36 × 36 mm if it does not fit.
+- Mounting holes H1–H4 (Vit, 2026-12-30): 4 mm, `MountingHole:MountingHole_4mm`, for M3 screws with rubber grommets, at
+  ±15.25 mm from the board centre. Same as the MicoAir H743 V2, whose board is 36 × 36 mm.
 - Every gram counts on the rocket and drones; prefer small packages when the price and availability are equal.
 - Shock: no spring-eject SD socket, no heavy parts held only by their solder joints, no tall unsupported electrolytic
   capacitors if a polymer or ceramic alternative exists.

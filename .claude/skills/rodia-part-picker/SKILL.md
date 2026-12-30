@@ -25,7 +25,7 @@ Paths are relative to the repo root (~/kicad/RODIA):
   are current; the .tex sources may be behind).
 - Pathfinder parts: the table in context.md. Its full schematic is
   ~/kicad/RODIA Pathfinder/middle - Main - Trinity rocket /PCB2.3_RODIA_Pathfinder/Test.kicad_sch
-- KiCad/RODIA.kicad_sch: where the chosen parts go.
+- KiCad/RODIA/RODIA.kicad_sch: where the chosen parts go.
 
 ## Order of blocks
 Power design and MCU first, because everything else depends on their voltages
@@ -87,7 +87,7 @@ each choice would mean for this part, and ask. **Wait for Vit to confirm the spe
 ### 4. On yes
 1. **Footprint:** use a standard KiCad footprint if the package matches
    exactly, else one of Vit's libraries in ~/kicad/libs. Otherwise import the
-   symbol, footprint and 3D model by LCSC number into KiCad/libs/ (a project
+   symbol, footprint and 3D model by LCSC number into KiCad/RODIA/libs/ (a project
    library, so the repo stays complete), and tell Vit.
 2. **Schematic:** first check that KiCad does not have RODIA.kicad_sch open
    (`pgrep -a eeschema`). If it does, ask Vit to close it. Add the symbol with

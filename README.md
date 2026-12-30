@@ -1,34 +1,44 @@
 # RODIA
 
-**Rocket Onboard Drone Interface Avionics**: a development board for RC and drone avionics that connects to drone flight controllers and standard drone peripherals. It builds on [RODIA Pathfinder](https://github.com/DevVitek2/RODIA-Pathfinder).
+**Rocket Onboard Drone Interface Avionics**: a development board for rocketry, drone electronics and RC. It connects to drone flight controllers and standard drone peripherals. It builds on [RODIA Pathfinder](https://github.com/DevVitek2/RODIA-Pathfinder).
 
-## Board concept
-
-How RODIA is planned to look: a 36 × 36 mm two-sided board on the standard 30.5 × 30.5 mm drone flight-controller mounting pattern, built around the RP2354B microcontroller. This is a 3D concept sketch, not the PCB layout: sizes are realistic, positions are a first guess.
+## How the board could look
 
 | Top side | Bottom side |
 |---|---|
-| ![RODIA concept, top side](Docum/images/RODIA_sketch_top.png) | ![RODIA concept, bottom side](Docum/images/RODIA_sketch_bottom.png) |
+| ![RODIA concept, top side](Docum/source/images/RODIA_sketch_top.png) | ![RODIA concept, bottom side](Docum/source/images/RODIA_sketch_bottom.png) |
 
-- **Top side:** drone FC and GPS connectors (JST-SH), USB-C, SWD debug, 3 pyro screw terminals, 3 × 4 servo pin header, battery solder pads (VBAT / GND, wired from the ESC like on an ESC), MCU, flash, barometer and three status LEDs (green, red, blue).
-- **Bottom side:** Raspberry Pi SPI, spare SPI, ELRS, spare UART, I²C (pitot airspeed sensor), microSD, two IMUs of different types, power regulators and pyro MOSFETs.
+A concept sketch, not the PCB layout. [Open it in 3D](https://claude.ai/artifact/PNBpUpJQxTAoTTsZuetzKQ).
 
-**Interactive 3D version:** [open it in your browser](https://claude.ai/artifact/PNBpUpJQxTAoTTsZuetzKQ) to rotate the board and hover over parts for details.
+## Where to find everything
 
-You can also download [`Docum/RODIA_board_sketch_3D.html`](Docum/RODIA_board_sketch_3D.html) and open it locally (it needs an internet connection to load three.js).
+### [`Docum/`](Docum/): documents
 
-## Documents
-
-| Document | Content |
+| File | What it is |
 |---|---|
-| [Project brief](Docum/RODIA_project_brief_EN.pdf) | Motivation and requirements |
-| [Technical overview](Docum/RODIA_technical_overview_EN.pdf) | Requirements and component choices per functional block |
-| [Connections and interfaces](Docum/RODIA_connections_EN.pdf) | Diagram of every block connected to the RP2354B and the protocol it uses |
+| [Project brief](Docum/RODIA_project_brief_EN.pdf) | why RODIA exists and what it must do |
+| [Technical overview](Docum/RODIA_technical_overview_EN.pdf) | requirements for each part of the board |
+| [Connections](Docum/RODIA_connections_EN.pdf) | diagram of what connects to the microcontroller and how |
+| [Simulation report](Docum/RODIA_simulation_report_EN.pdf) | what RODIA should be able to measure on a rocket, drone and RC car |
+| [`source/`](Docum/source/) | LaTeX sources, images and the 3D sketch |
 
-All three are standalone LaTeX files next to the PDFs (pdfLaTeX, no external figures).
+### [`KiCad/`](KiCad/): schematics and PCB
 
-Research results and arguments behind design choices (for example RP2354B vs STM32, two cores, overclocking) are collected in [`Parts_pick/findings.md`](Parts_pick/findings.md).
+| Folder | What it is |
+|---|---|
+| [`RODIA/`](KiCad/RODIA/) | **the current board**; open `RODIA.kicad_pro` |
+| [`RODIA_Pathfinder/`](KiCad/RODIA_Pathfinder/) | the previous board (PCB2.3), for comparison; open `Test.kicad_pro` |
 
-## Hardware
+### [`Parts_pick/`](Parts_pick/): why each part was chosen
 
-The KiCad project lives in [`KiCad/`](KiCad/).
+Notes from a [Claude skill](.claude/skills/rodia-part-picker/SKILL.md) that helps pick the components: one file per block with the requirements, candidates, decision and open questions. Start with its [index](Parts_pick/README.md).
+
+### [`Simulations/`](Simulations/): simulations of the rocket, drone and RC car
+
+| Folder | What it is |
+|---|---|
+| [`sim/`](Simulations/sim/) | the Python code |
+| [`inputs/`](Simulations/inputs/) | input data: car parts, motor thrust, bumper |
+| [`results/`](Simulations/results/) | highest values of every situation |
+| [`tests/`](Simulations/tests/) | checks of the models |
+| [`videos/`](Simulations/videos/) | videos of the simulations |

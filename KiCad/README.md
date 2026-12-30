@@ -1,5 +1,4 @@
 # KiCad
 
-Schematic and PCB files of the RODIA board (KiCad project).
-
-Every symbol carries its JLCPCB/LCSC part number in an `LCSC` field, so the BOM exports straight to JLCPCB assembly.
+- `RODIA/`: the current board. Every symbol has its JLCPCB/LCSC part number in the `LCSC` field.
+- `RODIA_Pathfinder/`: the previous board (PCB2.3), for comparison.

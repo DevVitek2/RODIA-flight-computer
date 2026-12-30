@@ -17,7 +17,8 @@ GPIO budget: UART ×4 = 8, I²C = 2, SPI slave (Pi) = 4, sensor SPI + CS + INT =
 servo PWM = 2–4, pyro fire + continuity = 2, VBAT/rail ADC = 1–2, LED = 3 → 34–40 pins, plus the log flash CS.
 
 ## GPIO assignment
-Sensor bus, connected in the schematic 2026-12-29 (hardware SPI1):
+Sensor buses. SPI A = hardware SPI1: ICM-45686 + barometer. SPI B = PIO: LSM6DSK320X alone, on 1 SENS2_SCK, 2 SENS2_MOSI,
+3 SENS2_MISO (split by Vit 2026-12-30, so one faulty sensor cannot block both IMUs). CS and INT pins did not change:
 
 | GPIO | Net | GPIO | Net | GPIO | Net |
 |---|---|---|---|---|---|
@@ -28,11 +29,13 @@ Sensor bus, connected in the schematic 2026-12-29 (hardware SPI1):
 microSD, connected 2026-12-29: 17 SD_CS, 18 SD_SCK, 19 SD_MOSI, 20 SD_MISO, 21 SD_CD (see sd.md).
 
 Remaining pins, agreed 2026-12-29 (see connectors.md): 4 PI_MOSI, 5 PI_CS, 6 PI_SCK, 7 PI_MISO, 22 I2C_SDA, 23 I2C_SCL,
-24/25 ELRS TX/RX, 26/27 GPS TX/RX, 28/29 FC TX/RX, 30/31 SPARE TX/RX, 32-35 SERVO1-4, 36-38 LED1-3, 40 VBAT_SENSE,
-41-43 PYRO1-3_SENSE, 44-46 PYRO1-3_FIRE. Free: 1, 2, 3, 39, 47 (1 and 39 since the buzzer and LED4 were dropped, see leds.md).
+24/25 ELRS TX/RX, 26/27 GPS TX/RX, 28/29 FC TX/RX, 30/31 SPARE TX/RX, 32-35 SERVO1-4, 36/37 LED1/2, 47 LED3,
+38/39 I2C2_SDA/SCL (pitot + spare I2C, PIO; 22/23 is only the GPS compass), 0 FLASH_CS1 (U3, was labelled GPIO0), 40 VBAT_SENSE,
+41-43 PYRO1-3_SENSE, 44-46 PYRO1-3_FIRE. **No free GPIO** since 2026-12-30, so no spare
+solder pads are needed.
 
-Pin count from Docum/RODIA_connections_EN.pdf (2026-12-29): UART ×4 8, pyro 6, Pi SPI slave 4, servo 4, LED 3, I²C 2 (compass
-and pitot share it), VBAT 1, QSPI flash CS1 1 = 29; + sensors 9 + microSD over SPI with card detect 5 = **43 of 48**.
+Pin count from Docum/RODIA_connections_EN.pdf (2026-12-29): UART ×4 8, pyro 6, Pi SPI slave 4, servo 4, LED 3, I²C 2 (compass), VBAT 1, QSPI flash CS1 1 = 29; + sensors 9 + microSD over SPI with card detect 5 = 43; + second I²C (pitot, spare) 2 + second
+sensor SPI 3 = **48 of 48** (2026-12-30).
 Agreed: microSD on its own SPI bus (PIO), not shared with the sensors. SPI0 is kept for the Raspberry Pi (slave).
 
 ## Candidates
@@ -52,7 +55,7 @@ RP2354B · C39843328 · `Package_DFN_QFN:QFN-80-1EP_10x10mm_P0.4mm_EP3.4x3.4mm` 
 Why: RP2350-family MCU with FPU, 48 GPIO, 8 ADC; in-package 2 MB flash keeps firmware off the logging path.
 
 Needs around it (RP2350 datasheet):
-- Core regulator: 3.3 µH polarity-marked inductor (RPi recommends Abracon AOTA-B201610S3R3-101-T, **not on JLCPCB**),
+- Core regulator: 3.3 µH polarity-marked inductor (RPi recommends Abracon AOTA-B201610S3R3-101-T, JLCPCB/LCSC C42411119, stock 0 on 2026-12-30),
   2 × 4.7 µF, 33 Ω + 4.7 µF on VREG_AVDD (Fig. 22). Alternative in Fig. 22: external 1.1 V on DVDD.
 - 12 MHz crystal: RPi recommends Abracon ABM8-272-T3 (CL 10 pF, ESR ≤ 50 Ω, Table 629), **not on JLCPCB**; load caps
   and damping resistor per Pico 2 schematic.
@@ -81,7 +84,7 @@ remove R10. R9 can be fit to use U3 as secondary memory."
 | C2, C12–C18, C20, C21 (100 nF) + C5, C19 (10 µF) | 3.3 V decoupling (IOVDD, QSPI_IOVDD, ADC, USB) | copy |
 | C8, C10, C11 (100 nF) | DVDD (1.1 V) decoupling | copy |
 | R3 33 Ω + C9 4.7 µF | VREG_AVDD filter | copy |
-| L1 3.3 µH (AOTA-B201610S3R3-101-T), C6 4.7 µF (VIN), C7 4.7 µF (COUT) | internal core buck | depends on the inductor decision |
+| L1 3.3 µH (AOTA-B201610S3R3-101-T), C6 4.7 µF (VIN), C7 4.7 µF (COUT) | internal core buck | AOTA approved by Vit 2026-12-30 |
 | X1 ABM8-272-T3 + C3, C4 15 pF + R2 1 kΩ (XOUT) | 12 MHz crystal | copy topology; crystal not on JLCPCB |
 | R7, R8 27 Ω | USB D+/D− series | copy |
 | SW1 + R6 1 kΩ to QSPI_SS | BOOTSEL | copy (KMR2 switch as on Pathfinder) |
@@ -108,10 +111,10 @@ footprints; RPi vendor fields removed.
 | C2, R1, R9 | 100n, 10k, 0 Ω | C307331, C25744, C17168 | 0402 | **yes** |
 | R10 | 0 Ω | C17168 | 0402 | **DNP** (RP2350B fallback only) |
 | decoupling, VREG filter, USB 27 Ω | see passives.md | | | yes |
-| L1 | Abracon placeholder | — | RPI_COMPILED (missing) | core supply open |
+| L1 | AOTA-B201610S3R3-101-T | C42411119 | `Inductor_SMD:L_Abracon_AOTA-B201610S` | decided 2026-12-30 |
 
 KMR2 footprint: the minimal-design switch symbol has 4 pins (1/2 and 3/4 shorted pairs), KiCad's KMR2xxG footprint
-has pads 1, 1, 2, 2, SH. The project library `KiCad/libs/RODIA.pretty` (new `fp-lib-table`) holds a copy with pads
+has pads 1, 1, 2, 2, SH. The project library `KiCad/RODIA/libs/RODIA.pretty` (new `fp-lib-table`) holds a copy with pads
 renumbered 1, 2, 3, 4, SH; geometry identical to Pathfinder's. SH (ground terminal) unconnected, as on Pathfinder.
 
 Crystal: Pathfinder's ABM8-272-T3 is not on JLCPCB. Candidates (live 2026-12-18): Hosonic E3SB12E00004KE C2757519
@@ -133,7 +136,7 @@ C39843328). The table below is the 2026-12-17 version, kept as the reference lis
 
 Copied from the RP2350B minimal design, keeping its reference numbers so each part can be traced back
 (renumber at final annotation). Symbols: U1 and U3 use Raspberry Pi's symbols from the minimal design, in the
-project library `KiCad/libs/RODIA.kicad_sym` (pin map checked against KiCad's RP2350B: identical); footprints are
+project library `KiCad/RODIA/libs/RODIA.kicad_sym` (pin map checked against KiCad's RP2350B: identical); footprints are
 standard KiCad. Connections by net labels.
 
 | Ref | Value | Net | Status |
@@ -152,7 +155,7 @@ standard KiCad. Connections by net labels.
 | J4 | JST-SH 3-pin | SWD (SWCLK, GND, SWDIO) | Block = Connectors, confirm there |
 | U3 | W25Q128JVSIQ | QSPI, FLASH_SS | **DNP**, C97521 (Basic), optional |
 | C2, R1, R9, R10 | 100n, 10k, 0, 0 | U3 support | **DNP** |
-| L1 | — | VREG_LX | **not placed**: core supply decision open; VREG_LX and VREG_FB unconnected |
+| L1 | — | VREG_LX | placed, AOTA-B201610S3R3-101-T; VREG_LX → L1 → +1V1 |
 
 Optional flash rules (also as a note on the schematic): RP2350B fallback = U3 + C2 + R10; RP2354B + extra memory
 = U3 + C2 + R9 (+R1); never R10 with RP2354B + U3; never R9 and R10 together. U3/C2/R1/R9/R10 can be dropped
@@ -178,6 +181,6 @@ ERC: only expected errors (unassigned GPIOs, power pins not driven until the pow
 ## Open questions
 - Crystal: cold test of X1 (−30 °C rating) on the first prototype.
 - SWD connector (J4, JST-SH 3-pin): LCSC in the connectors round.
-- Core regulator inductor: AOTA-B201610S3R3-101-T not on JLCPCB → polarity-marked equivalent, consigned part, or
+- L1 stock: 0 at LCSC on 2026-12-30 → order early (DigiKey, ~10 pcs in January). Fallback: consigned part or
   external 1.1 V DVDD.
 - Check the JLCPCB order flow for the Global Sourcing RP2354B.

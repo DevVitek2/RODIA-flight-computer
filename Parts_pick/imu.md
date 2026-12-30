@@ -11,7 +11,7 @@ Sampling: ICM at 6.4 kHz, ST at 7.68 kHz, raw data logged (~215 kB/s with both S
 Stock 2026-12-29: ICM 4,610; ST only 116 (172 two days earlier), so buy the ST chips early.
 
 ## Schematic (box IMU, 2026-12-29)
-Symbols are our own, drawn from the datasheet pin tables, in KiCad/libs/RODIA.kicad_sym.
+Symbols are our own, drawn from the datasheet pin tables, in KiCad/RODIA/libs/RODIA.kicad_sym.
 Footprint for both: `Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y` (checked against both package drawings).
 
 | Ref | Part | Note |
@@ -21,8 +21,9 @@ Footprint for both: `Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y` (checke
 | C201-C204 | 100 nF, C307331 | one at VDD and one at VDDIO of each IMU |
 | R201, R202 | 10 kΩ, C25744 | pull-up on each chip select: the RP2354B pulls its pins low at reset, which would select every sensor |
 
-One SPI bus for both IMUs and the barometer (Vit, 2026-12-29); GPIOs in mcu.md. INT2 of both IMUs is not connected.
-Bus clock at most 10 MHz (limit of the ST chip); load at full data rates about 20 %.
+Two SPI buses (Vit, 2026-12-30; before that one shared bus): U201 + barometer on SPI1, U202 alone on a PIO SPI. If one
+sensor blocks its bus, one IMU still works. Both still share the 3.3 V supply. GPIOs in mcu.md. INT2 of both IMUs is not connected.
+U202 bus clock at most 10 MHz (limit of the ST chip).
 
 ## Main idea: the two IMUs complement each other (Vit, 2026-12-27)
 The two IMUs are not copies of each other. They share the job:
@@ -42,7 +43,7 @@ sensor fault. Different manufacturers, so they do not share the same failure mod
 | Accelerometer range | overview §4 + discussion | both > ±16 g; IMU 1 about ±32 g; IMU 2 ≥ ±100 g |
 | Gyroscope range | overview §4 | both ≥ ±4000 °/s |
 | Accelerometer noise (low-g) | discussion | ≤ 110 µg/√Hz (raised from 100 on 2026-12-29: the ICM has 110 at ±32 g) |
-| Bus | overview §4 | shared sensor SPI, one chip select each |
+| Bus | overview §4 (updated 2026-12-30) | separate SPI bus for each IMU |
 | Supply | power.md | 3.3 V rail |
 
 Proposed by Claude, not yet confirmed by Vit:

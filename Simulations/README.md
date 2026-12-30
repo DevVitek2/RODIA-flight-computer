@@ -1,6 +1,6 @@
 # Simulations
 
-What RODIA should be able to measure on a rocket, an FPV drone and an RC car: 25 situations, each simulated once, 4 seconds each. The results with pictures and graphs are in the [simulation report](../Docum/RODIA_simulation_report_EN.pdf), the four videos in [`videos/`](../videos).
+What RODIA should be able to measure on a rocket, an FPV drone and an RC car: 25 situations, each simulated once, 4 seconds each. The results with pictures and graphs are in the [simulation report](../Docum/RODIA_simulation_report_EN.pdf), the four videos in [`videos/`](videos).
 
 | Vehicle | Situations |
 |---|---|

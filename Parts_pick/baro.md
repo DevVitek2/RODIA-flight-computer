@@ -10,13 +10,13 @@ Datasheet: ../Datasheets/sensors/BMP581.pdf (SPI 4-wire connection: Figure 25, p
 ## Schematic (box BARO, 2026-12-29)
 | Ref | Part | Note |
 |---|---|---|
-| U203 | BMP581 | 4-wire SPI as in Figure 25; own symbol in KiCad/libs/RODIA.kicad_sym |
+| U203 | BMP581 | 4-wire SPI as in Figure 25; own symbol in KiCad/RODIA/libs/RODIA.kicad_sym |
 | C205, C206 | 100 nF, C307331 | at VDD (pin 10) and VDDIO (pin 1) |
 | R203 | 10 kΩ, C25744 | pull-up on the chip select, see imu.md |
 
 Footprint: `RODIA:Bosch_LGA-10_2x2mm_P0.5mm_BMP581`, own, from Bosch's land pattern (p. 69), 0.2 mm between pads. No 3D model yet.
 The Pathfinder BMP388 footprint was not reused: only about 0.12 mm between pads.
-Shares the SPI bus with both IMUs; GPIOs in mcu.md.
+Shares the SPI bus with U201 (ICM-45686) only, since 2026-12-30; GPIOs in mcu.md.
 
 ## Agreed spec
 | Requirement | Source | Value |

@@ -136,7 +136,7 @@ from this diagram and is defined in the next step.
 
 \noindent This diagram shows how the connections branch out to the individual pins of the RP2354B. The number at the
 edge of the microcontroller is the physical pin number of the package, as in the schematic; the pin name is inside
-and the net name is above the wire. A dot marks a wire shared by several devices. Spare: GPIO1 (pin 78), GPIO2 (pin 79), GPIO3 (pin 80), GPIO39 (pin 48), GPIO47 (pin 58). Power, crystal and button pins are not shown.
+and the net name is above the wire. A dot marks a wire shared by several devices. All 48 GPIOs are used. Power, crystal and button pins are not shown.
 
 \begin{center}
 \begin{tikzpicture}[
@@ -191,15 +191,18 @@ and the net name is above the wire. A dot marks a wire shared by several devices
 \pin{-1}{-0.47}{28}{GPIO27}{GPS\_RX}{blue}{dashed}
 \pin{-1}{-0.95}{22}{GPIO22}{I2C\_SDA}{blue}{dashed}
 \pin{-1}{-1.43}{23}{GPIO23}{I2C\_SCL}{blue}{dashed}
-\node[blk=green, minimum width=2.3cm, minimum height=0.64cm] (l8) at (-6.650,-2.26) {Pitot sensor};
-\tap{-1}{-2.09}{2.35}{I2C\_SDA}{green}
-\tap{-1}{-2.44}{2.6}{I2C\_SCL}{green}
-\begin{scope}[on background layer]\node[grp=blue, fit=(l3)(l4)(l5)(l6)(l7)(l8)] (lg1) {};\end{scope}
+\node[blk=blue, minimum width=2.3cm, minimum height=0.90cm] (l10) at (-6.650,-2.26) {Spare \iic};
+\pin{-1}{-2.02}{47}{GPIO38}{I2C2\_SDA}{blue}{dashed}
+\pin{-1}{-2.50}{48}{GPIO39}{I2C2\_SCL}{blue}{dashed}
+\node[blk=green, minimum width=2.3cm, minimum height=0.64cm] (l8) at (-6.650,-3.15) {Pitot sensor};
+\tap{-1}{-2.98}{2.35}{I2C2\_SDA}{green}
+\tap{-1}{-3.33}{2.6}{I2C2\_SCL}{green}
+\begin{scope}[on background layer]\node[grp=blue, fit=(l3)(l4)(l5)(l6)(l7)(l8)(l10)] (lg1) {};\end{scope}
 \node[gname=blue, anchor=south west] at (lg1.north west) {Drone and external interfaces};
-\node[blk=cyan, minimum width=2.3cm, minimum height=1.38cm] (l9) at (-6.650,-5.03) {LED 1--3};
-\pin{-1}{-4.55}{45}{GPIO36}{LED1}{cyan}{solid}
-\pin{-1}{-5.03}{46}{GPIO37}{LED2}{cyan}{solid}
-\pin{-1}{-5.51}{47}{GPIO38}{LED3}{cyan}{solid}
+\node[blk=cyan, minimum width=2.3cm, minimum height=1.38cm] (l9) at (-6.650,-5.43) {LED 1--3};
+\pin{-1}{-4.95}{45}{GPIO36}{LED1}{cyan}{solid}
+\pin{-1}{-5.43}{46}{GPIO37}{LED2}{cyan}{solid}
+\pin{-1}{-5.91}{58}{GPIO47}{LED3}{cyan}{solid}
 \begin{scope}[on background layer]\node[grp=cyan, fit=(l9)] (lg2) {};\end{scope}
 \node[gname=cyan, anchor=south west] at (lg2.north west) {Signalling};
 \node[blk=red, minimum width=2.3cm, minimum height=1.86cm] (l11) at (-6.650,-8.21) {Servo 1--4};
@@ -209,28 +212,28 @@ and the net name is above the wire. A dot marks a wire shared by several devices
 \pin{-1}{-8.93}{44}{GPIO35}{SERVO4}{red}{dashed}
 \begin{scope}[on background layer]\node[grp=red, fit=(l11)] (lg3) {};\end{scope}
 \node[gname=red, anchor=south west] at (lg3.north west) {Actuators: servos};
-\draw[ln=blue, ext] (-4.95,-0.95) -- (-4.95,-2.09); \fill[blue!70!black] (-4.95,-0.95) circle (1.6pt);
-\draw[ln=blue, ext] (-5.20,-1.43) -- (-5.20,-2.44); \fill[blue!70!black] (-5.20,-1.43) circle (1.6pt);
+\draw[ln=blue, ext] (-4.95,-2.02) -- (-4.95,-2.98); \fill[blue!70!black] (-4.95,-2.02) circle (1.6pt);
+\draw[ln=blue, ext] (-5.20,-2.50) -- (-5.20,-3.33); \fill[blue!70!black] (-5.20,-2.50) circle (1.6pt);
 \node[blk=green, minimum width=2.3cm, minimum height=2.34cm] (r1) at (6.650,7.97) {IMU 1\\{\scriptsize ICM-45686}};
 \pin{1}{8.93}{7}{GPIO9}{IMU1\_CS}{green}{solid}
 \pin{1}{8.45}{13}{GPIO14}{IMU1\_INT}{green}{solid}
 \pin{1}{7.97}{6}{GPIO8}{SENS\_MISO}{green}{solid}
 \pin{1}{7.49}{8}{GPIO10}{SENS\_SCK}{green}{solid}
 \pin{1}{7.01}{9}{GPIO11}{SENS\_MOSI}{green}{solid}
-\node[blk=green, minimum width=2.3cm, minimum height=1.95cm] (r2) at (6.650,5.52) {IMU 2\\{\scriptsize LSM6DSK320X}};
-\pin{1}{6.29}{11}{GPIO12}{IMU2\_CS}{green}{solid}
-\pin{1}{5.81}{14}{GPIO15}{IMU2\_INT}{green}{solid}
+\node[blk=green, minimum width=2.3cm, minimum height=1.95cm] (r2) at (6.650,5.52) {Barometer\\{\scriptsize BMP581}};
+\pin{1}{6.29}{12}{GPIO13}{BARO\_CS}{green}{solid}
+\pin{1}{5.81}{16}{GPIO16}{BARO\_INT}{green}{solid}
 \tap{1}{5.39}{2.2}{SENS\_MISO}{green}
 \tap{1}{5.04}{2.4}{SENS\_SCK}{green}
 \tap{1}{4.69}{2.6}{SENS\_MOSI}{green}
-\node[blk=green, minimum width=2.3cm, minimum height=1.95cm] (r3) at (6.650,3.27) {Barometer\\{\scriptsize BMP581}};
-\pin{1}{4.04}{12}{GPIO13}{BARO\_CS}{green}{solid}
-\pin{1}{3.56}{16}{GPIO16}{BARO\_INT}{green}{solid}
-\tap{1}{3.14}{2.2}{SENS\_MISO}{green}
-\tap{1}{2.79}{2.4}{SENS\_SCK}{green}
-\tap{1}{2.44}{2.6}{SENS\_MOSI}{green}
-\node[blk=green, minimum width=2.3cm, minimum height=0.42cm] (r4) at (6.650,1.79) {Battery divider};
-\pin{1}{1.79}{49}{GPIO40}{VBAT\_SENSE}{green}{solid}
+\node[blk=green, minimum width=2.3cm, minimum height=2.34cm] (r3) at (6.650,3.08) {IMU 2\\{\scriptsize LSM6DSK320X}};
+\pin{1}{4.04}{11}{GPIO12}{IMU2\_CS}{green}{solid}
+\pin{1}{3.56}{14}{GPIO15}{IMU2\_INT}{green}{solid}
+\pin{1}{3.08}{80}{GPIO3}{SENS2\_MISO}{green}{solid}
+\pin{1}{2.60}{78}{GPIO1}{SENS2\_SCK}{green}{solid}
+\pin{1}{2.12}{79}{GPIO2}{SENS2\_MOSI}{green}{solid}
+\node[blk=green, minimum width=2.3cm, minimum height=0.42cm] (r4) at (6.650,1.57) {Battery divider};
+\pin{1}{1.57}{49}{GPIO40}{VBAT\_SENSE}{green}{solid}
 \begin{scope}[on background layer]\node[grp=green, fit=(r1)(r2)(r3)(r4)] (rg0) {};\end{scope}
 \node[gname=green, anchor=south east] at (rg0.north east) {Sensors and measurement};
 \node[blk=orange, minimum width=2.3cm, minimum height=2.34cm] (r5) at (6.650,-0.57) {microSD card};
@@ -240,7 +243,7 @@ and the net name is above the wire. A dot marks a wire shared by several devices
 \pin{1}{-1.05}{20}{GPIO20}{SD\_MISO}{orange}{solid}
 \pin{1}{-1.53}{21}{GPIO21}{SD\_CD}{orange}{solid}
 \node[blk=orange, minimum width=2.3cm, minimum height=2.82cm] (r6) at (6.650,-3.45) {QSPI flash\\{\scriptsize W25Q128}};
-\pin{1}{-2.25}{77}{GPIO0}{FLASH\_SS}{orange}{solid}
+\pin{1}{-2.25}{77}{GPIO0}{FLASH\_CS1}{orange}{solid}
 \pin{1}{-2.73}{71}{QSPI\_SCLK}{QSPI\_SCLK}{orange}{solid}
 \pin{1}{-3.21}{72}{QSPI\_SD0}{QSPI\_SD0}{orange}{solid}
 \pin{1}{-3.69}{74}{QSPI\_SD1}{QSPI\_SD1}{orange}{solid}
@@ -259,9 +262,9 @@ and the net name is above the wire. A dot marks a wire shared by several devices
 \pin{1}{-8.93}{54}{GPIO43}{PYRO3\_SENSE}{red}{solid}
 \begin{scope}[on background layer]\node[grp=red, fit=(r7)(r8)(r9)] (rg2) {};\end{scope}
 \node[gname=red, anchor=south east] at (rg2.north east) {Actuators: pyro};
-\draw[ln=green] (4.80,7.97) -- (4.80,3.14); \fill[green!70!black] (4.80,7.97) circle (1.6pt);
-\draw[ln=green] (5.00,7.49) -- (5.00,2.79); \fill[green!70!black] (5.00,7.49) circle (1.6pt);
-\draw[ln=green] (5.20,7.01) -- (5.20,2.44); \fill[green!70!black] (5.20,7.01) circle (1.6pt);
+\draw[ln=green] (4.80,7.97) -- (4.80,5.39); \fill[green!70!black] (4.80,7.97) circle (1.6pt);
+\draw[ln=green] (5.00,7.49) -- (5.00,5.04); \fill[green!70!black] (5.00,7.49) circle (1.6pt);
+\draw[ln=green] (5.20,7.01) -- (5.20,4.69); \fill[green!70!black] (5.20,7.01) circle (1.6pt);
 \end{tikzpicture}
 \captionof{figure}{Connections of RODIA by pin of the RP2354B microcontroller.}
 \label{fig:pins}

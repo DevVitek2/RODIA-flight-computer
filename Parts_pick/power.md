@@ -17,7 +17,7 @@ Status: in discussion (requirements being defined; no parts picked yet)
 | Part | Requirement |
 |---|---|
 | Everything on VBAT | **60 V class** (bucks, pyro MOSFETs): a 26 V TVS lets a full pulse reach 42.1 V, so 40 V parts are not fully safe |
-| J101 battery pads | plated holes for AWG 18 wire, ≥ 7 A continuous (estimate), short pyro pulses above that |
+| J101 battery pads | two flat pads 5 × 5 mm, 1 mm gap, for AWG 18 wire (Vit, 2026-12-30; before: plated holes), ≥ 7 A continuous (estimate), short pyro pulses above that |
 | D101 TVS | standoff 26–28 V (prefer 26), clamp ≤ ~45 V, 600 W SMB, unidirectional |
 | C101 bulk | 47–100 µF, ≥ 35 V (50 V preferred), ESR ~0.1–0.3 Ω (estimate), low SMD electrolytic first |
 | C102 | 10 µF 50 V X7R/X5R, 1206 or 1210 |
@@ -86,7 +86,7 @@ regulators ≥ 40 V (60 V class preferred: a 26–28 V TVS clamps ~42–45 V at 
 servo buck 3 A at 5 V (6 V by jumper), 3.3 V LDO ≥ 500 mA with dropout ≤ ~0.5 V, USB fuse ~0.75–1 A hold,
 battery divider ~11:1, FC 5 V on a solder jumper (open by default), RP2350 1.1 V core supply.
 
-## Power budget (draft 2026-12-21, from Docum/RODIA_connections_EN.tex)
+## Power budget (draft 2026-12-21, from Docum/source/RODIA_connections_EN.tex)
 Measured/datasheet figures where found; "allowance" = what the rail is sized for (worst case + margin).
 
 3.3 V rail (LDO from 5 V):
@@ -217,7 +217,7 @@ Use ferrules, do not tin the wire, secure the cable against vibration. Footprint
 ### Block 1, battery input: decided 2026-12-27, in the schematic
 | Ref | MPN | LCSC | Footprint | Why |
 |---|---|---|---|---|
-| J101 | (solder pads) | — | `Connector_Wire:SolderWire-1sqmm_1x02_P5.4mm_D1.4mm_OD2.7mm` | plated holes (1.75 mm drill) for AWG 18, hold under vibration |
+| J101 | (solder pads) | — | `RODIA:BatteryPads_1x02_5x5mm_P6mm` | flat pads as in the 3D sketch, pad 1 = GND, pad 2 = VBAT; no wire ends below, where the microSD sits. Layout: wide copper on both pads, cable tied down |
 | D101 | SMBJ26A (Littelfuse) | C315992 | `Diode_SMD:D_SMB` | clamps battery spikes to 42 V, safe for 60 V parts; unidirectional, cathode on VBAT |
 | C101 | EEEFTH101XAP (Panasonic) | C165974 | `Capacitor_SMD:CP_Elec_6.3x7.7` | 100 µF 50 V; its 0.34 Ω ESR damps plug-in ringing. Glue it: vibration-proof versions exist only from 8 mm |
 | C102 | CL31A106KBHNNNE (Samsung) | C13585 | `Capacitor_SMD:C_1206_3216Metric` | 10 µF 50 V ceramic at the pads |
@@ -227,7 +227,7 @@ Use ferrules, do not tin the wire, secure the cable against vibration. Footprint
 ### Block 2, 5 V logic buck: decided 2026-12-27, in the schematic
 | Ref | MPN | LCSC | Footprint | Why |
 |---|---|---|---|---|
-| U101 | LMR51635YDDCR (TI) | C45262770 | `Package_TO_SOT_SMD:TSOT-23-6` | 5 V from 2S to 6S, 60 V input, 3.5 A, few parts. Symbol made by Claude in KiCad/libs/RODIA.kicad_sym from the datasheet pinout |
+| U101 | LMR51635YDDCR (TI) | C45262770 | `Package_TO_SOT_SMD:TSOT-23-6` | 5 V from 2S to 6S, 60 V input, 3.5 A, few parts. Symbol made by Claude in KiCad/RODIA/libs/RODIA.kicad_sym from the datasheet pinout |
 | L101 | IHLP2020CZER3R3M01 (Vishay, 3.3 µH) | C553993 | `Inductor_SMD:L_Vishay_IHLP-2020` | same as L102, TI's table value, lower losses than 4.7 µH; 50 V rated; common 30 V inductors do not survive a clamped 42 V spike (~37 V across L101) |
 | C106 | CL31A106KBHNNNE | C13585 | `Capacitor_SMD:C_1206_3216Metric` | input cap, same as C102 |
 | C107, C108 | CL31A226KAHNNNE (Samsung) | C12891 | `Capacitor_SMD:C_1206_3216Metric` | 22 µF 25 V; leave room for a third (DC-bias loss not in the datasheet) |
@@ -268,7 +268,7 @@ Compare D103's SOD-123FL pads with the KiCad footprint before layout.
 ### Block 4, 3.3 V regulator: decided 2026-12-27, in the schematic
 | Ref | MPN | LCSC | Footprint | Why |
 |---|---|---|---|---|
-| U102 | LDL1117S33R (ST) | C435835 | `Package_TO_SOT_SMD:SOT-223-3_TabPin2` | low dropout, 18 V input; same pinout as Pathfinder's NCP1117. Symbol in KiCad/libs, copied from KiCad's AP1117 (1 GND, 2 VO, 3 VI, checked with the datasheet) |
+| U102 | LDL1117S33R (ST) | C435835 | `Package_TO_SOT_SMD:SOT-223-3_TabPin2` | low dropout, 18 V input; same pinout as Pathfinder's NCP1117. Symbol in KiCad/RODIA/libs, copied from KiCad's AP1117 (1 GND, 2 VO, 3 VI, checked with the datasheet) |
 | FB101 | BLM21PG221SN1D (Murata) | C85840 | `Inductor_SMD:L_0805_2012Metric` | between 5V_SYS and C109, as FB1 on Pathfinder |
 | C109, C110 | CL21A106KAYNNNE | C15850 | `Capacitor_SMD:C_0805_2012Metric` | 10 µF; the datasheet shows stability up to 22 µF, and C19 + C6 also hang on +3V3, so not more here |
 | R107 | 0402WGF1001TCE | C11702 | `Resistor_SMD:R_0402_1005Metric` | LED current under 1 mA |
@@ -284,7 +284,7 @@ Layout: U102's cooling tab is **+3V3**, not GND. Give it a large +3V3 copper are
 
 | Ref | MPN | LCSC | Footprint | Why |
 |---|---|---|---|---|
-| Q101–Q103 | NTMFS5C628NLT1G | C145537 | `Package_SO:ONSemi_SO-8FL_488AA` | 25 A → ~2 W, only ~10 °C warmer after 0.2 s (Fig. 13). Symbol in KiCad/libs from KiCad's generic one (1–3 S, 4 G, 5 D) |
+| Q101–Q103 | NTMFS5C628NLT1G | C145537 | `Package_SO:ONSemi_SO-8FL_488AA` | 25 A → ~2 W, only ~10 °C warmer after 0.2 s (Fig. 13). Symbol in KiCad/RODIA/libs from KiCad's generic one (1–3 S, 4 G, 5 D) |
 | U104–U106 | SN74LV1T34DBVR | C100024 | `Package_TO_SOT_SMD:SOT-23-5` | MCU 3.3 V → 5 V gate. Fed from 5V_BUCK: without a battery the drivers have no power. A real gate-driver chip often switches off below ~4 V, this one keeps working when 2S sags |
 | R120–R122 | 10 kΩ | C25744 | 0402 | new: driver input stays low while the MCU starts |
 | R123–R125 | 220 Ω | C25091 | 0402 | new: keeps the driver below its 25 mA limit |
@@ -328,7 +328,7 @@ Datasheets: ../Datasheets/power/
   channel: 1 fire GPIO, 1 continuity ADC (8 ADC: VBAT 1 + pyro 3 + rail sense 1–2 fits), a ≥ 40 V MOSFET, a connector.
   → Vit: **3 channels**. Requirement change: overview §3 (requirement + component list) and §5 (connectors), project
   brief and connections diagram (3 pyro boxes) updated by Claude in Overleaf on 2026-12-22 (overview updated: yes);
-  local Docum/RODIA_connections_EN.tex kept identical to Overleaf.
+  local Docum/source/RODIA_connections_EN.tex kept identical to Overleaf.
   Power consequence: tube separation and arms cutter may fire within ~1 s, so the logic buck must ride through
   back-to-back pulses (diode + hold-up cap proposed as a requirement).
 
@@ -340,7 +340,7 @@ Datasheets: ../Datasheets/power/
   pads, keep ESC → FC as is, UART normally. GND wire is mandatory so pyro/servo return current does not flow through
   the JST-SH ground and the FC.
 
-- Schematic skeleton, 2026-12-22: Vit chose to have Claude draw the power circuit into KiCad/RODIA.kicad_sch (same
+- Schematic skeleton, 2026-12-22: Vit chose to have Claude draw the power circuit into KiCad/RODIA/RODIA.kicad_sch (same
   sheet as the MCU, top-left), to question it from a drawn schematic. Six blocks (battery input, 5 V logic buck,
   USB-C + 5V_SYS, 3.3 V LDO, servo buck + rail, pyro × 3), refs in the 100 range, standard KiCad symbols, values
   "TBD", ICs (U101 5 V buck, U102 LDO, U103 servo buck, gate drivers) as dashed placeholder boxes. Checked with
